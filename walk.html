@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b171b">
+<title>40秒で見る、駅から G’s 東京校への道順</title>
+<meta name="description" content="原宿駅・明治神宮前駅から G’s 東京校へ。40秒の映像から、気になる場面を選んで3Dで歩けます。">
+<link rel="canonical" href="https://gs-harajuku-route.pages.dev/walk">
+<meta property="og:type" content="website">
+<meta property="og:title" content="40秒で見る、駅から G’s 東京校への道順">
+<meta property="og:url" content="https://gs-harajuku-route.pages.dev/walk">
+<meta property="og:image" content="https://gs-harajuku-route.pages.dev/og.jpg">
+<meta property="og:description" content="改札前のドーナツ店、スタバの両側、校舎の入口から光る講師卓まで。映像と同じ場所を3Dで歩けます。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23142124'/%3E%3Cpath fill='%232be8b3' d='M10 30L32 11L54 30V48L32 29L10 48Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f8f1;--dim:#adc2c0;--rule:#324246;--key:#ffdb38}
+body{margin:0;background:#0b171b;color:var(--ink);font:15px/1.5 "Hiragino Sans","Yu Gothic",sans-serif}
+main{width:min(94%,1420px,calc((100svh - 255px)*1.777 + 304px));min-width:min(94%,990px);margin:0 auto;padding:clamp(18px,5vh,65px) 0 25px}
+a{color:inherit;text-underline-offset:4px}
+header,footer,#jump,header a,#chapters button,.here,#start{display:flex;align-items:center}
+header,footer,.here{justify-content:space-between;gap:14px}
+header{margin:0 0 23px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2.4vw,35px);line-height:1.24;letter-spacing:-.02em}
+.eyebrow,header a,footer{font-size:13px;color:var(--dim);font-weight:550}
+.eyebrow{margin-bottom:10px;display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
+.eyebrow i{width:15px;aspect-ratio:1;border:4px solid #95ce45;border-radius:4px}
+.eyebrow i+i{border-color:#11b092;border-radius:50%;margin-left:-5px}
+header a{white-space:nowrap;gap:8px;text-decoration:none;padding:10px 0}
+header a:hover,footer a:hover{color:white}
+article{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px}
+#frame{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:14px;background:#020709}
+video{display:block;width:100%;height:100%;object-fit:contain}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:none}
+#start{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#0d1b2228,#0b151c56);justify-content:center}
+#start[hidden]{display:none}
+#start i{display:grid;place-items:center;border-radius:50%;width:clamp(60px,7vw,87px);aspect-ratio:1;background:var(--key);box-shadow:0 7px 28px #0e161a43}
+#start i:before{content:"";margin-left:7%;border-left:clamp(19px,2.25vw,28px) solid #102024;border-block:clamp(12px,1.4vw,17px) solid transparent}
+#start:hover i,#jump:hover{background:#ffe875}
+#start:focus-visible{outline-offset:-4px}
+#hint{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#0c1b20db;padding:7px 15px;border-radius:20px;font-size:13px;pointer-events:none}
+.here{padding:18px 0 0}
+#place{font-size:clamp(17px,1.6vw,26px);font-weight:700;line-height:1.4}
+#context{font-size:13px;color:var(--dim);margin:1px 0 4px}
+#jump{background:var(--key);color:#0b171b;font-weight:750;text-decoration:none;border-radius:12px;padding:14px 23px;gap:16px;flex:none}
+#jump svg,header svg{width:19px;height:19px}
+aside{min-width:0;display:flex;flex-direction:column}
+h2{font-size:14px;letter-spacing:.025em;margin:0 0 8px}
+#chapters{flex:1;display:grid;grid-template-rows:repeat(10,minmax(43px,1fr));gap:2px}
+#chapters button{gap:12px;position:relative;width:100%;border-radius:9px;padding:6px 11px 6px 8px;text-align:left;font-size:14px;white-space:nowrap;font-weight:600}
+#chapters img{width:60px;border-radius:4px;aspect-ratio:16/9;object-fit:cover;background:#22363a}
+#chapters time{margin-left:auto;font:550 12px/1 "Helvetica Neue",Arial,sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+#chapters button:hover{background:#24363c}
+#chapters [aria-current=true],#chapters [aria-current=true]:hover{background:#233939;color:#6af5d5}
+#chapters [aria-current=true]:before{position:absolute;background:#6af5d5;content:'';height:53%;width:3px;left:0;border-radius:3px}
+footer{flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:17px;margin-top:25px;font-size:12px;line-height:1.7}
+footer div{display:flex;gap:21px}footer a{flex:none}
+:focus-visible{outline:3px solid #6af5d5;outline-offset:2px}
+@media (max-width:980px){
+ main{width:min(92%,812px);min-width:0;padding-top:24px}
+ article{grid-template-columns:1fr;gap:22px}
+ #chapters{grid-template:repeat(5,auto)/1fr 1fr;gap:4px 10px}
+ #chapters button{padding:6px 9px;gap:9px}
+ .here{padding-top:12px}
+ #jump{padding:12px 17px}
+ header{margin-bottom:18px}
+}
+@media(max-width:560px){
+ main{width:100%;padding:18px max(14px,env(safe-area-inset-left)) 26px}
+ #frame{border-radius:9px}
+ .eyebrow{font-size:11px;margin-bottom:6px}
+ header a{font-size:11px;gap:4px}
+ header a svg{width:14px}
+ h1{font-size:clamp(18px,5.1vw,24px)}
+ .here{gap:6px}
+ #context{font-size:11px}
+ #place{font-size:clamp(14px,3.9vw,18px)}
+ #jump{font-size:13px;padding:12px 13px;gap:7px;border-radius:9px}
+ #chapters{gap:4px}
+ #chapters button{font-size:12px;gap:8px;padding:5px 7px;background:#112226;display:grid;grid-template-columns:45px 1fr;row-gap:2px;line-height:1.32;min-height:47px}
+ #chapters img{width:45px;height:34px;grid-row:1/3}
+ #chapters time{margin:0;font-size:11px}
+ footer{margin-top:17px;padding-top:12px;gap:10px}
+ #hint{font-size:11px}
+}
+@media(max-width:368px){
+ #chapters button{grid-template-columns:34px 1fr;font-size:11px;gap:3px 5px}
+ #chapters img{width:34px;height:31px}
+ #jump{padding:10px;font-size:12px;gap:4px}
+ #jump svg{width:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="eyebrow"><i></i><i></i>3D道案内　/　40秒ダイジェスト</p><h1>駅から G’s 東京校へ</h1></div>
+  <a href="./">3Dで歩く<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M14 5l7 7-7 7"/></svg></a>
+</header>
+<article>
+  <section aria-label="ダイジェスト動画">
+    <div id="frame">
+      <video id="film" playsinline preload="none" poster="art/step-home1.jpg" aria-label="原宿駅と明治神宮前駅から講師卓までの主な場面。案内は映像内の字幕で表示します。"></video>
+      <button id="start" aria-label="ダイジェストを再生"><i></i></button>
+      <span id="hint" role="status" hidden></span>
+    </div>
+    <div class="here">
+      <div><p id="context">山手線　1番線</p><p id="place">原宿駅</p></div>
+      <a id="jump" href="./"><span>ここから歩く</span><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" fill="none" aria-hidden="true"><path d="M3 12h18M14 5l7 7-7 7"/></svg></a>
+    </div>
+  </section>
+  <aside><h2>見たい場面から再生</h2><div id="chapters"></div></aside>
+</article>
+<footer><p>実際の道順から目印を抜粋しています。現地の標識や信号に従ってください。</p>
+<div><a href="walk.mp4" download="Harajuku-40s.mp4">フルHDを保存</a><a href="making">作り方と参考資料</a></div></footer>
+</main>
+<script>
+const film=document.querySelector('#film'), start=document.querySelector('#start')
+const jump=document.querySelector('#jump'), hint=document.querySelector('#hint')
+const chapters=document.querySelector('#chapters')
+const metro='?from=chiyoda'
+const shots=[
+  // Start, image, chapter name, line above the scene name, destination in 3D.
+  [0,'home1','原宿駅','山手線　1番線',''],
+  [3,null,'原宿駅 東口','表参道改札の先','?at=porch'],
+  [5.3,'chiyoda','明治神宮前駅','千代田線　地下3階',metro],
+  [7.3,'metro-coffee','ドーナツ店','代々木公園方面改札の正面',metro+'&at=coffee'],
+  [10.3,null,'ドーナツ店の左','明治神宮前駅　1番出口へ',metro+'&at=store'],
+  [12.8,'cafe-window','スタバの客席','左の通路　1番出口側',metro+'&at=coffee&shop=window'],
+  [15.3,'cafe-entry','スタバの入口','右の通路　JR原宿駅側',metro+'&at=coffee&shop=entry'],
+  [17.8,'metro-steps','1番出口','突き当たりを左へ',metro+'&at=exit1'],
+  [20.5,'metro-surface','建物の入口','1番出口を出て右へ',metro+'&at=pavement'],
+  [23,null,'インターホン','011 を呼び出す',metro+'&at=call'],
+  [25.3,'credo','階段下の左折','正面に G’s CREDO',metro+'&at=campus'],
+  [30.6,'sign','青いサイン','校舎に入って左が受付',metro+'&at=sign'],
+  [34,'lectern','講師卓へ','教室の中央を直進',metro+'&at=classroom'],
+  [38.45,null,'講師卓に到着','G’s ACADEMY TOKYO',metro+'&at=lectern']
+]
+let active=-1, desired=0, pending=false, ready=false, failed=false
+for(const [t,image,title] of shots){
+  if(!image)continue
+  const button=document.createElement('button')
+  button.dataset.at=t
+  button.innerHTML='<img alt="" src="art/step-'+image+'.jpg"><span>'+title+'</span><time>0:'+String(Math.floor(t)).padStart(2,'0')+'</time>'
+  button.onclick=()=>play(t+.049)
+  chapters.append(button)
+}
+function show(t){
+  let index=0
+  while(index+1<shots.length&&t>=shots[index+1][0])index++
+  if(index===active)return
+  active=index
+  const [,,title,context,query]=shots[index]
+  document.querySelector('#context').textContent=context
+  document.querySelector('#place').textContent=title
+  jump.href='./'+query
+  jump.querySelector('span').textContent=query.includes('shop=')||query.endsWith('lectern')?'3Dで見る':'ここから歩く'
+  let chapter=index
+  while(chapter>0&&!shots[chapter][1])chapter--
+  for(const el of chapters.children)el.setAttribute('aria-current',String(Number(el.dataset.at)===shots[chapter][0]))
+}
+// Allow sharing a shot without starting audio on navigation.
+const requested=Number(new URLSearchParams(location.search).get('t'))
+if(Number.isFinite(requested)&&requested>0&&requested<40)desired=requested
+show(desired)
+if(desired){
+  let scene=active
+  while(scene>0&&!shots[scene][1])scene--
+  film.poster='art/step-'+(desired>=38.45?'lectern':desired>=34?'aisle':shots[scene][1])+'.jpg'
+}
+function status(s){
+  hint.textContent=s;hint.hidden=!s
+}
+function unavailable(){
+  failed=true
+  pending=false
+  start.hidden=false;film.controls=false
+  status('再生できません。タップして再試行')
+}
+function play(t){
+  desired=t
+  pending=true
+  show(t)
+  if(failed){loadVideo();return}
+  if(!ready){status('映像を読み込んでいます');return}
+  start.hidden=true;film.controls=true;status('')
+  film.currentTime=desired
+  pending=false
+  film.play().catch(e=>{
+    if(e.name==='AbortError')return
+    if(e.name==='NotAllowedError'){film.controls=false;start.hidden=false;status('タップして再生')}
+    else unavailable()
+  })
+}
+start.onclick=()=>play(desired)
+film.addEventListener('timeupdate',()=>{if(!pending&&!film.seeking)show(film.currentTime)})
+film.addEventListener('seeked',()=>show(film.currentTime))
+film.addEventListener('loadedmetadata',()=>{
+  ready=true
+  if(pending)play(desired)
+  else if(desired)film.currentTime=desired
+})
+film.addEventListener('error',unavailable)
+let lastUrl
+async function loadVideo(){
+  failed=false;ready=false
+  if(pending)status('映像を読み込んでいます')
+  const small=matchMedia('(max-width: 900px)').matches||navigator.connection?.saveData
+  // Cache the short edit locally for native controls, including on static
+  // hosts that return a complete 200 for every byte-range request.
+  for(const name of small?['walk-720.mp4','walk.mp4']:['walk.mp4','walk-720.mp4']){
+    try{
+      const response=await fetch(name)
+      if(!response.ok||!response.headers.get('content-type')?.startsWith('video/'))continue
+      const file=await response.blob()
+      if(lastUrl)URL.revokeObjectURL(lastUrl)
+      lastUrl=URL.createObjectURL(file)
+      film.preload='auto';film.src=lastUrl
+      return
+    }catch{}
+  }
+  unavailable()
+}
+loadVideo()
+</script>
+</body>
+</html>

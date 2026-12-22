@@ -2,7 +2,7 @@
 
 駅のホームから受付を通り、教室の奥にある講師卓まで歩ける非公式の3Dシミュレーターです。インストールや位置情報は不要です。
 
-[**ブラウザで歩く**](https://gs-harajuku-route.pages.dev/)　・　[**40秒の映像**](https://gs-harajuku-route.pages.dev/walk.mp4)　・　[**図解で見る制作の流れ**](https://gs-harajuku-route.pages.dev/making)　・　[**G’s 公式アクセス案内**](https://g-s.dev/contents/access_tokyo/)
+[**ブラウザで歩く**](https://gs-harajuku-route.pages.dev/)　・　[**場面を選べる40秒の映像**](https://gs-harajuku-route.pages.dev/walk)　・　[**図解で見る制作の流れ**](https://gs-harajuku-route.pages.dev/making)　・　[**G’s 公式アクセス案内**](https://g-s.dev/contents/access_tokyo/)
 
 [![原宿駅の山手線ホームを再現した3D画面](og.jpg)](https://gs-harajuku-route.pages.dev/)
 
@@ -37,6 +37,7 @@
 
 ## 使い方
 
+- [**40秒のダイジェスト**](https://gs-harajuku-route.pages.dev/walk) では、スタバ、階段下、講師卓など10の場面を選んで映像を再生できます。映像の下にあるボタンで、その場所の3D画面を開けます。
 - **自動案内** を押すと、信号待ちや呼び出しを含めて講師卓まで進みます。もう一度押すと一時停止します。速度ボタンで0.75〜2倍に切り替えられます。
 - **自分で歩く** 場合は画面左のスティックか WASD を使います。前進を続けると進路に沿って曲がります。ドラッグで周囲を見回し、方位ボタンか C キーで進行方向を向き直せます。
 - **ルート** で駅や路線を切り替えたり、見たい地点に移動したりできます。手動の呼び出しでは 011 を入力してください。インターホンは練習用で、実際の発信や録音は行いません。
@@ -80,7 +81,7 @@ npm run build
 - 経路の確認には `npm test` を使えます。ブラウザでの追加確認は Google Chrome をインストールした環境でビルド後に `npm run check` を実行します。
 - 静止画の再生成は開発サーバーを既定ポートで起動してから別ターミナルで `node tools/stills.mjs` を実行し、改めてビルドします。録画は Chrome と FFmpeg のある環境で以下を実行します。2番線は `--second`、千代田線は `--chiyoda`、副都心線は `--fukutoshin` を指定します。
 - 例として `npm run film -- --chiyoda --draft` で3秒ごとの確認用画像、`npm run film -- --chiyoda --supersample` で案内字幕・合成音・チャプターを含むフルHD動画を書き出します。路線オプションを省略するとJRの1番線から始まります。
-- 40秒の紹介映像を作る場合は、開発サーバーを起動したまま `node tools/highlights.mjs` を実行します。`npm run build` の際に `preview/Harajuku-40s.mp4` があれば `dist/walk.mp4` として同梱します。3D表示中に動画の読み込みは発生しません。
+- 40秒の紹介映像を作る場合は、開発サーバーを起動したまま `node tools/highlights.mjs` を実行します。`npm run build` の際に、生成されたフルHD版とスマホ向けの720p版を `dist/walk.mp4` と `dist/walk-720.mp4` として同梱します。動画はリポジトリの管理対象外です。3D表示中に動画の読み込みは発生しません。
 - Cloudflare Pages には `dist/` のみを直接デプロイします。公開サイトのURLを変える場合は `index.html` と `making.html` のリンクと共有用メタデータも更新してください。
 
 ## 資料と再現範囲

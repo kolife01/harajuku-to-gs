@@ -14,6 +14,21 @@ const draft=process.argv.includes('--draft')
 const fps=30,dir='build/highlights'
 await fs.mkdir(dir,{recursive:true})
 await fs.mkdir(preview,{recursive:true})
+// Keep the full-HD copy for large displays. The small version is buffered
+// as a Blob to allow seeking even when the static host returns HTTP 200.
+async function compact(){
+  const input=preview+'/Harajuku-40s.mp4'
+  for(const pass of [1,2]){
+    const result=pass===1?['-an','-f','null','-']:['-c:a','aac','-b:a','108k','-movflags','+faststart',preview+'/Harajuku-40s-mobile.mp4']
+    const encoder=encode(['-i',input,'-vf','scale=1280:720:flags=lanczos','-c:v','libx264','-b:v','1430k','-threads','5','-preset','slow','-pix_fmt','yuv420p','-g','45','-pass',String(pass),'-passlogfile',dir+'/mobile',...result])
+    encoder.stdin.end()
+    await encoder.result
+  }
+}
+if(process.argv.includes('--compact')){
+  await compact()
+  process.exit(0)
+}
 // Duration in tenths, route, start landmark, start/end offsets in metres,
 // location line, main caption and optional camera direction.
 const cuts=[
@@ -159,4 +174,5 @@ if(!draft){
   mux.stdin.end()
   await mux.result
   console.log(out,frame/fps+'s',(await fs.stat(out)).size)
+  await compact()
 }
