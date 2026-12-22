@@ -91,6 +91,20 @@ footer div{display:flex;gap:21px}footer a{flex:none}
  #jump{padding:10px;font-size:12px;gap:4px}
  #jump svg{width:16px}
 }
+/* Touch controls stay below the burned-in captions, even while seeking. */
+#dock{display:none}
+@media(pointer:coarse),(max-width:900px){
+  #frame{border-radius:10px 10px 0 0}
+  #dock{display:flex;align-items:center;background:#17272d;border-radius:0 0 10px 10px;color:#f6f9f8}
+  #dock button{display:grid;place-items:center;width:43px;height:44px;padding:0}
+  #dock button[hidden],#dock.playing .playIcon,#dock:not(.playing) .pauseIcon,#dock.quiet .loudIcon,#dock:not(.quiet) .muteIcon{display:none}
+  #dock svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;fill:none}
+  #dock #toggle svg{fill:currentColor;stroke:none}
+  #dock #clock{font:550 11px/1 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;color:#e4edec}
+  #scrub{min-width:0;flex:1;appearance:none;-webkit-appearance:none;height:40px;cursor:pointer;margin:0 13px 0 3px;background:linear-gradient(to right,var(--key) var(--pc,0%),#52636a var(--pc,0%)) left center/100% 4px no-repeat}
+  #scrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:14px;background:var(--key)}
+  #scrub::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:14px;background:var(--key)}
+}
 </style>
 </head>
 <body>
@@ -105,6 +119,13 @@ footer div{display:flex;gap:21px}footer a{flex:none}
       <video id="film" playsinline preload="none" poster="art/step-home1.jpg" aria-label="原宿駅と明治神宮前駅から講師卓までの主な場面。案内は映像内の字幕で表示します。"></video>
       <button id="start" aria-label="ダイジェストを再生"><i></i></button>
       <span id="hint" role="status" hidden></span>
+    </div>
+    <div id="dock" role="group" aria-label="動画の再生">
+      <button id="toggle" aria-label="再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="playIcon" d="M5 2L22 12 5 22Z"/><path class="pauseIcon" d="M5 3h5v18H5zm9 0h5v18h-5z"/></svg></button>
+      <input type="range" min="0" max="40" step=".1" value="0" id="scrub" aria-label="再生位置" disabled>
+      <span id="clock">0:00 / 0:40</span>
+      <button id="quiet" aria-label="音を消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="loudIcon" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="muteIcon" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button id="expand" aria-label="全画面で再生" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></svg></button>
     </div>
     <div class="here">
       <div><p id="context">山手線　1番線</p><p id="place">原宿駅</p></div>
@@ -185,7 +206,7 @@ function play(t){
   show(t)
   if(failed){loadVideo();return}
   if(!ready){status('映像を読み込んでいます');return}
-  start.hidden=true;film.controls=true;status('')
+  start.hidden=true;film.controls=!dockMode.matches;status('')
   film.currentTime=desired
   pending=false
   film.play().catch(e=>{
@@ -195,10 +216,54 @@ function play(t){
   })
 }
 start.onclick=()=>play(desired)
-film.addEventListener('timeupdate',()=>{if(!pending&&!film.seeking)show(film.currentTime)})
+const dock=document.querySelector('#dock'),dockMode=matchMedia('(pointer:coarse),(max-width:900px)')
+const toggle=document.querySelector('#toggle'),quiet=document.querySelector('#quiet')
+const scrub=document.querySelector('#scrub'),clock=document.querySelector('#clock'),expand=document.querySelector('#expand')
+function updateClock(t){
+  const sec=Math.floor(t)
+  scrub.value=t
+  scrub.style.setProperty('--pc',Math.min(100,100*t/40)+'%')
+  scrub.setAttribute('aria-valuetext',sec+'秒 / 40秒')
+  clock.textContent='0:'+String(sec).padStart(2,'0')+' / 0:40'
+}
+function togglePlayback(){
+  if(!start.hidden)play(desired)
+  else if(!film.paused)film.pause()
+  else play(film.ended?0:film.currentTime)
+}
+function updateControls(){
+  dock.classList.toggle('playing',!film.paused)
+  dock.classList.toggle('quiet',film.muted)
+  toggle.setAttribute('aria-label',film.paused?'再生':'一時停止')
+  quiet.setAttribute('aria-label',film.muted?'音を出す':'音を消す')
+}
+dockMode.addEventListener('change',()=>{film.controls=!dockMode.matches&&start.hidden})
+for(const event of ['play','pause','volumechange','ended'])film.addEventListener(event,updateControls)
+toggle.onclick=togglePlayback
+film.onclick=()=>{if(dockMode.matches&&!film.controls)togglePlayback()}
+quiet.onclick=()=>{film.muted=!film.muted;updateControls()}
+scrub.oninput=()=>{
+  const t=Number(scrub.value)
+  pending=false;start.hidden=true;desired=t
+  film.currentTime=t
+  show(t);updateClock(t)
+}
+expand.hidden=!film.webkitEnterFullscreen&&!document.fullscreenEnabled
+expand.onclick=async()=>{
+  try{
+    if(!start.hidden)play(desired)
+    if(film.webkitEnterFullscreen)film.webkitEnterFullscreen()
+    else await film.requestFullscreen()
+  }catch{status('この端末では全画面にできません');setTimeout(()=>status(''),2200)}
+}
+document.addEventListener('fullscreenchange',()=>{film.controls=!!document.fullscreenElement||(!dockMode.matches&&start.hidden)})
+film.addEventListener('webkitendfullscreen',()=>{film.controls=!dockMode.matches&&start.hidden})
+updateClock(desired)
+film.addEventListener('timeupdate',()=>{if(!pending&&!film.seeking){show(film.currentTime);updateClock(film.currentTime)}})
 film.addEventListener('seeked',()=>show(film.currentTime))
 film.addEventListener('loadedmetadata',()=>{
   ready=true
+  expand.disabled=false;scrub.disabled=false
   if(pending)play(desired)
   else if(desired)film.currentTime=desired
 })
