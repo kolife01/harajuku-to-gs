@@ -26,6 +26,7 @@ const origin=from==='chiyoda'||from==='metro'?3:from==='fukutoshin'?4:params.get
 const w=new Walk(origin)
 const at=params.get('at')
 if(at&&Object.hasOwn(w.r.mark,at))w.goto(origin,at==='campus'?w.r.mark.campus-.81:w.r.mark[at])
+if(!at&&params.has('pos')&&Number.isFinite(Number(params.get('pos'))))w.goto(origin,Number(params.get('pos'))*w.r.length/100)
 const shop=shopViews.findIndex(v=>v.id===params.get('shop'))
 if(shop>=0&&w.r.metro){
   if(!w.nearCafe)w.goto(origin,w.r.mark.coffee)
@@ -121,7 +122,7 @@ async function boot(){
       }
       const cmd=input.read(dt)
       const speed=w.auto?w.speed:1
-      w.step(dt*speed,cmd)
+      if(!ui.seeking())w.step(dt*speed,cmd)
       draw()
       last=t
       maxFrame=Math.max(maxFrame,millis)

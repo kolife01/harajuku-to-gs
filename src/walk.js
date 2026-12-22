@@ -71,17 +71,18 @@ export class Walk {
     this.callTime=-1
     this.admitted=this.s>this.r.mark.call+.001
     this.arrived=this.s>=this.r.length-.001
+    if(this.arrived)this.auto=false
     this.distance=0
     this.stride=0
     this.velocity=0
     this.still=0
-    this.gate=this.s>=this.r.mark.ticket-2?1:0
-    this.door=this.admitted?1:0
+    this.gate=Math.abs(this.s-m.ticket)<2.12?1:0
+    this.door=this.admitted&&Math.abs(this.s-m.entry)<4.3?1:0
     this.doorFocus=this.s>m.doorTurn-.62?2:0
     this.coffeeTime=this.r.metro&&this.s<=m.coffee?0:1.72
     this.signTime=this.s>m.sign?1.38:0
     this.plaqueTime=this.s>m.campus-.81?1.84:0
-    this.pantry=this.s>m.doorTurn+.037?1:0
+    this.pantry=this.s>m.doorTurn-.61&&this.s<m.pantry+2.61?1:0
     this.limit(this.s)
   }
   get nearCafe(){

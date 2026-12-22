@@ -80,9 +80,21 @@ kbd{display:inline-flex;align-items:center;justify-content:center;border:1px sol
 #play,#dial,#sendCall{background:var(--yellow);border-radius:12px;color:#132022;height:52px;padding:0 18px;font-weight:700;font-size:15px;letter-spacing:.02em;gap:8px}
 #play i,#dial i,#sendCall i{font-size:19px}
 #speed{min-width:45px;height:50px;border-radius:11px;border:1px solid #ffffff38;background:#ffffff0f;font:600 15px/1.2 "Helvetica Neue",sans-serif}
-.progress{height:3px;position:absolute;bottom:11px;left:23px;right:23px;background:#ffffff36;border-radius:12px}
+.progress{height:4px;position:absolute;bottom:12px;left:23px;right:23px;background:#ffffff40;border-radius:12px;touch-action:none;cursor:pointer;isolation:isolate}
+.progress::before{content:"";position:absolute;inset:-11px -9px;border-radius:10px}
+.progress:focus-visible{outline:2px solid var(--yellow);outline-offset:5px}
+.progress.dragging{cursor:grabbing}
+.progress>*{pointer-events:none}
+#playhead,#target{position:absolute;top:50%;left:var(--progress,0%);translate:-50% -50%;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px #101f23,0 0 0 3px #ffffff73}
+#playhead{transition:scale .12s}
+@media(pointer:coarse){#playhead{width:15px;height:15px}#markers i{scale:.87}}
+.progress:is(:hover,:focus-visible,.dragging) #playhead{scale:1.18;background:#dbff94}
+#target{width:9px;height:9px;background:var(--yellow);box-shadow:0 0 0 2px #142527}
+#seekTip{position:absolute;bottom:calc(100% + 9px);translate:-50% 0;display:flex;align-items:center;gap:8px;padding:7px 13px;font-size:13px;font-weight:650;line-height:1.45;white-space:nowrap;background:#0e1e23f7;border-radius:10px;border:1px solid #ffffff40;box-shadow:0 3px 16px #0004;pointer-events:none}
+#seekTip:before{content:attr(data-percent);color:var(--yellow);font-variant-numeric:tabular-nums}
+#hud:has(#seekTip:not([hidden])) :is(#intercom,#explore,#checkCafe){visibility:hidden}
 #completion{width:100%;height:100%;transform-origin:left;background:var(--green);border-radius:10px}
-#markers i{position:absolute;top:-1px;width:5px;height:5px;border-radius:50%;background:#97a5a4;transform:translateX(-50%);box-shadow:0 0 0 1px #162427}
+#markers i{position:absolute;top:-1px;width:6px;height:6px;border-radius:50%;background:#abbab9;transform:translateX(-50%);box-shadow:0 0 0 1px #162427}
 #markers i.past{background:var(--green)}
 #stick,#lookHint{display:none}
 #hud.calling #manual{display:none}
@@ -251,7 +263,8 @@ a{color:#a9e9b1;text-underline-offset:3px}
   #play,#speed{height:42px;font-size:14px;border-radius:10px}
   #play{flex:1}
   #speed{width:65px}
-  .progress{position:relative;left:0;right:auto;bottom:0;margin:0 3px}
+  .progress{position:relative;left:0;right:auto;bottom:0;margin:2px 4px}
+  #seekTip{font-size:12px;bottom:calc(100% + 8px)}
   #manual{bottom:calc(var(--bottom) + 198px)}
   #hud.playing #manual{bottom:calc(var(--bottom) + 161px)}
   #stick{bottom:calc(var(--bottom) + 164px);width:105px;height:105px}
@@ -313,6 +326,7 @@ a{color:#a9e9b1;text-underline-offset:3px}
   #play{padding:0 11px;gap:6px}
   #speed{min-width:40px;width:40px}
   .progress{position:absolute;left:13px;right:13px;bottom:9px}
+  .progress::before{inset:-8px -7px -10px}
   #manual,#hud.playing #manual{bottom:calc(var(--bottom) + 85px)}
   #stick{bottom:var(--bottom);width:96px;height:96px}
   #stick i{font-size:86px}

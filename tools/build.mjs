@@ -6,7 +6,13 @@ import http from 'node:http'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const serve=process.argv.includes('--serve')
-const mime={jpg:'image/jpeg',webp:'image/webp',bin:'application/octet-stream',html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',mp4:'video/mp4'}
+const movies={
+  'walk.mp4':'Harajuku-40s.mp4','walk-720.mp4':'Harajuku-40s-mobile.mp4',
+  'harajuku-2x.mp4':'Harajuku-Platform-1-to-Gs-2x-mobile.mp4',
+  'chiyoda-2x.mp4':'Meijijingumae-Chiyoda-to-Gs-2x-mobile.mp4'
+}
+for(const key of ['harajuku','chiyoda'])movies[key+'-2x.json']=movies[key+'-2x.mp4'].replace(/\.mp4$/,'.json')
+const mime={json:'application/json',jpg:'image/jpeg',webp:'image/webp',bin:'application/octet-stream',html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',mp4:'video/mp4',mp3:'audio/mpeg'}
 async function bundle(dev){
   const out=await build({
     entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',
@@ -36,13 +42,12 @@ if(serve){
     try{
       let p=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname.slice(1))||'index.html'
       if(p==='walk'||p==='making')p+='.html'
-      const movies={'walk.mp4':'Harajuku-40s.mp4','walk-720.mp4':'Harajuku-40s-mobile.mp4'}
       if(Object.hasOwn(movies,p)){
         const bytes=await fs.readFile(preview+'/'+movies[p])
-        res.writeHead(200,{'content-type':mime.mp4,'Content-Length':bytes.length})
+        res.writeHead(200,{'content-type':mime[path.extname(p).slice(1)],'Content-Length':bytes.length})
         res.end(bytes);return
       }
-      if(!/^(art\/[a-zA-Z0-9_-]+\.(jpg|webp|bin)|index\.html|app\.js|og\.jpg|making\.html|walk\.html)$/.test(p)) {
+      if(!/^(art\/[a-zA-Z0-9_-]+\.(jpg|webp|bin|mp3)|index\.html|app\.js|og\.jpg|making\.html|walk\.html)$/.test(p)) {
         res.writeHead(404);res.end();return
       }
       const body=p==='app.js'?await bundle(true):p==='index.html'?await page():await fs.readFile(p)
@@ -56,8 +61,9 @@ if(serve){
   await fs.mkdir('dist',{recursive:true})
   await fs.copyFile('og.jpg','dist/og.jpg')
   // The optional reel is fetched only when a visitor follows its link.
-  await fs.copyFile(preview+'/Harajuku-40s.mp4','dist/walk.mp4').catch(e=>{if(e.code!=='ENOENT')throw e})
-  await fs.copyFile(preview+'/Harajuku-40s-mobile.mp4','dist/walk-720.mp4').catch(e=>{if(e.code!=='ENOENT')throw e})
+  for(const [dest,source] of Object.entries(movies)){
+    await fs.copyFile(preview+'/'+source,'dist/'+dest).catch(e=>{if(e.code!=='ENOENT')throw e})
+  }
   await fs.copyFile('walk.html','dist/walk.html')
   await fs.copyFile('making.html','dist/making.html')
   await fs.cp('art','dist/art',{recursive:true})

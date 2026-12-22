@@ -4,25 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b171b">
-<title>40秒で見る、駅から G’s 東京校への道順</title>
-<meta name="description" content="原宿駅・明治神宮前駅から G’s 東京校へ。40秒の映像から、気になる場面を選んで3Dで歩けます。">
+<title>原宿駅・明治神宮前駅から G’s 東京校へ｜道案内動画</title>
+<meta name="description" content="原宿駅・明治神宮前駅から G’s 東京校へ。2倍速の通し映像と40秒のダイジェストから、気になる場所を3Dで歩けます。">
 <link rel="canonical" href="https://gs-harajuku-route.pages.dev/walk">
 <meta property="og:type" content="website">
-<meta property="og:title" content="40秒で見る、駅から G’s 東京校への道順">
+<meta property="og:title" content="原宿駅・明治神宮前駅から G’s 東京校へ｜道案内動画">
 <meta property="og:url" content="https://gs-harajuku-route.pages.dev/walk">
 <meta property="og:image" content="https://gs-harajuku-route.pages.dev/og.jpg">
-<meta property="og:description" content="改札前のドーナツ店、スタバの両側、校舎の入口から光る講師卓まで。映像と同じ場所を3Dで歩けます。">
+<meta property="og:description" content="改札前のドーナツ店、スタバ、校舎の入口から光る講師卓まで。2倍速の動画と同じ場所を3Dで歩けます。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23142124'/%3E%3Cpath fill='%232be8b3' d='M10 30L32 11L54 30V48L32 29L10 48Z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f6f8f1;--dim:#adc2c0;--rule:#324246;--key:#ffdb38}
 body{margin:0;background:#0b171b;color:var(--ink);font:15px/1.5 "Hiragino Sans","Yu Gothic",sans-serif}
-main{width:min(94%,1420px,calc((100svh - 255px)*1.777 + 304px));min-width:min(94%,990px);margin:0 auto;padding:clamp(18px,5vh,65px) 0 25px}
+main{width:min(94%,1420px,calc((100svh - 308px)*1.777 + 304px));min-width:min(94%,990px);margin:0 auto;padding:clamp(18px,5vh,65px) 0 25px}
 a{color:inherit;text-underline-offset:4px}
 header,footer,#jump,header a,#chapters button,.here,#start{display:flex;align-items:center}
 header,footer,.here{justify-content:space-between;gap:14px}
-header{margin:0 0 23px}
+header{margin:0 0 17px}
+nav{display:flex;margin:0 0 18px;gap:6px}
+nav a{display:flex;gap:8px;justify-content:center;align-items:center;color:var(--dim);background:#142328;text-decoration:none;font-size:13px;font-weight:600;padding:8px 16px;border:1px solid #2a3b40;border-radius:10px}
+nav a:hover{background:#223339;color:white}
+nav a[aria-current=page]{border-color:#80e8cf;background:#183532;color:#9cfadd}
+nav b{font:600 12px/1 Arial,sans-serif;white-space:nowrap}
+@media(max-width:560px){
+ nav{gap:4px;margin-bottom:12px}
+ nav a{font-size:clamp(10px,3vw,13px);padding:9px 0;gap:4px;flex:1;white-space:nowrap}
+ nav a:last-child{flex:1.24}
+ nav b{font-size:10px}
+}
 h1,h2,p{margin:0}h1{font-size:clamp(22px,2.4vw,35px);line-height:1.24;letter-spacing:-.02em}
 .eyebrow,header a,footer{font-size:13px;color:var(--dim);font-weight:550}
 .eyebrow{margin-bottom:10px;display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
@@ -110,11 +121,16 @@ footer div{display:flex;gap:21px}footer a{flex:none}
 <body>
 <main>
 <header>
-  <div><p class="eyebrow"><i></i><i></i>3D道案内　/　40秒ダイジェスト</p><h1>駅から G’s 東京校へ</h1></div>
+  <div><p class="eyebrow"><i></i><i></i><span id="edition">3D道案内　/　40秒ダイジェスト</span></p><h1>駅から G’s 東京校へ</h1></div>
   <a href="./">3Dで歩く<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M14 5l7 7-7 7"/></svg></a>
 </header>
+<nav aria-label="動画を選ぶ">
+  <a href="walk" id="digest">ダイジェスト</a>
+  <a href="walk?from=harajuku" id="harajuku">原宿駅 <b>2×</b></a>
+  <a href="walk?from=chiyoda" id="chiyoda">明治神宮前駅 <b>2×</b></a>
+</nav>
 <article>
-  <section aria-label="ダイジェスト動画">
+  <section aria-label="道案内動画">
     <div id="frame">
       <video id="film" playsinline preload="none" poster="art/step-home1.jpg" aria-label="原宿駅と明治神宮前駅から講師卓までの主な場面。案内は映像内の字幕で表示します。"></video>
       <button id="start" aria-label="ダイジェストを再生"><i></i></button>
@@ -134,15 +150,37 @@ footer div{display:flex;gap:21px}footer a{flex:none}
   </section>
   <aside><h2>見たい場面から再生</h2><div id="chapters"></div></aside>
 </article>
-<footer><p>実際の道順から目印を抜粋しています。現地の標識や信号に従ってください。</p>
-<div><a href="walk.mp4" download="Harajuku-40s.mp4">フルHDを保存</a><a href="making">作り方と参考資料</a></div></footer>
+<footer><p id="note">実際の道順から目印を抜粋しています。現地の標識や信号に従ってください。</p>
+<div><a id="save" href="walk.mp4" download="Harajuku-40s.mp4">フルHDを保存</a><a href="making">作り方と参考資料</a></div></footer>
 </main>
 <script>
 const film=document.querySelector('#film'), start=document.querySelector('#start')
 const jump=document.querySelector('#jump'), hint=document.querySelector('#hint')
 const chapters=document.querySelector('#chapters')
 const metro='?from=chiyoda'
-const shots=[
+const params=new URLSearchParams(location.search)
+const from=params.get('from'),chiyoda=from==='chiyoda'
+const full=chiyoda||from==='harajuku'
+const edition=full?from:'digest'
+document.getElementById(edition).setAttribute('aria-current','page')
+const movie=full?from+'-2x':null
+let duration=full?(chiyoda?84.95:87.767):40
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+let trace
+if(full){
+  const title=(chiyoda?'明治神宮前駅・千代田線':'原宿駅・山手線')+'から G’s 東京校へ'
+  document.title=title+'｜2倍速'
+  document.querySelector('#edition').textContent=(chiyoda?'千代田線　1番出口':'山手線　1番線')+'　/　2倍速'
+  document.querySelector('header a').href=chiyoda?'./'+metro:'./'
+  document.querySelector('#note').textContent='講師卓までの自動案内を2倍速で収録しました。現地の標識や信号に従ってください。'
+  const save=document.querySelector('#save')
+  save.href=movie+'.mp4';save.download=movie+'.mp4';save.textContent='動画を保存'
+  start.setAttribute('aria-label',title+'の動画を再生')
+  film.setAttribute('aria-label',title+'。案内は映像内の字幕で表示します。')
+  film.poster='art/step-'+(chiyoda?'chiyoda':'home1')+'.jpg'
+  fetch(movie+'.json').then(r=>r.json()).then(data=>{trace=data;show(film.currentTime||desired)}).catch(()=>{})
+}
+const highlights=[
   // Start, image, chapter name, line above the scene name, destination in 3D.
   [0,'home1','原宿駅','山手線　1番線',''],
   [3,null,'原宿駅 東口','表参道改札の先','?at=porch'],
@@ -159,37 +197,74 @@ const shots=[
   [34,'lectern','講師卓へ','教室の中央を直進',metro+'&at=classroom'],
   [38.45,null,'講師卓に到着','G’s ACADEMY TOKYO',metro+'&at=lectern']
 ]
+const outdoor=chiyoda?[
+  [0,'chiyoda','明治神宮前駅','千代田線　地下3階','start'],
+  [2.4,null,'上り階段','代々木公園方面改札へ','stairs'],
+  [14.55,'metro-gate','改札','代々木公園方面改札','gateTurn'],
+  [19.5,'metro-coffee','ドーナツ店','お店の左の通路へ','coffee'],
+  [24.7,null,'スタバの看板','緑の丸い看板を右手に直進','store'],
+  [28.3,'metro-shop','スタバ横','右手にガラス越しの客席','window'],
+  [31.1,'metro-steps','1番出口','突き当たりを左へ','exit1'],
+  [40.8,null,'地上に出て右へ','1番出口のすぐ隣','pavement']
+]:[
+  [0,'home1','原宿駅','山手線　内回り1番線','start'],
+  [3.3,null,'上り階段','表参道改札へ','stairs'],
+  [10.6,null,'連絡通路','左に曲がって直進','left'],
+  [18.3,'gate','表参道改札','改札を通って正面へ','gateTurn'],
+  [21.23,'east','東口','階段を下りて右へ','concourse'],
+  [29.32,'first','横断歩道①','左の横断歩道へ','trees'],
+  [36.32,'second','横断歩道②','渡り終えたら右へ','safe1']
+]
+const inside=[
+  [45.57,'gatehouse','丸いゲート','JUNCTION harajuku','safe2'],
+  [48.65,null,'ロゴ前の階段','1フロア下へ','logo'],
+  [54.27,'key','呼び出し','インターホンで 011','call'],
+  [60.42,null,'館内の廊下','左手の扉へ','lounge'],
+  [67.67,null,'金縁の鏡の階段','地下の校舎へ','pantry'],
+  [73.25,'credo','階段下の左折','木の板の前で左へ','campus'],
+  [76.75,'sign','校舎入口','受付と青いサイン','glass'],
+  [80.88,'lectern','講師卓へ','教室の中央を直進','commons'],
+  [85.30,null,'講師卓に到着','G’s ACADEMY TOKYO','lectern']
+].map(([t,...args])=>[t-(chiyoda?2.82:0),...args])
+const shots=full?[...outdoor,...inside].map(([t,image,title,context,at])=>
+  [t,image,title,context,(chiyoda?metro+'&':'?')+'at='+at]):highlights
 let active=-1, desired=0, pending=false, ready=false, failed=false
 for(const [t,image,title] of shots){
   if(!image)continue
   const button=document.createElement('button')
   button.dataset.at=t
-  button.innerHTML='<img alt="" src="art/step-'+image+'.jpg"><span>'+title+'</span><time>0:'+String(Math.floor(t)).padStart(2,'0')+'</time>'
+  button.innerHTML='<img alt="" src="art/step-'+image+'.jpg"><span>'+title+'</span><time>'+time(t)+'</time>'
   button.onclick=()=>play(t+.049)
   chapters.append(button)
 }
 function show(t){
   let index=0
   while(index+1<shots.length&&t>=shots[index+1][0])index++
+  const [,,title,context,query]=shots[index]
+  // Interpolate the actual progress recorded in this film. Stationary
+  // moments such as waiting at a light keep the same walk position.
+  const j=Math.floor(t*10)
+  if(trace?.length&&j<trace.length-1&&index<shots.length-1){
+    const pos=trace[j]+(trace[j+1]-trace[j])*(t*10-j)
+    jump.href='./'+(chiyoda?metro+'&':'?')+'pos='+Number(pos.toFixed(5))
+  }else jump.href='./'+query
   if(index===active)return
   active=index
-  const [,,title,context,query]=shots[index]
   document.querySelector('#context').textContent=context
   document.querySelector('#place').textContent=title
-  jump.href='./'+query
   jump.querySelector('span').textContent=query.includes('shop=')||query.endsWith('lectern')?'3Dで見る':'ここから歩く'
   let chapter=index
   while(chapter>0&&!shots[chapter][1])chapter--
   for(const el of chapters.children)el.setAttribute('aria-current',String(Number(el.dataset.at)===shots[chapter][0]))
 }
 // Allow sharing a shot without starting audio on navigation.
-const requested=Number(new URLSearchParams(location.search).get('t'))
-if(Number.isFinite(requested)&&requested>0&&requested<40)desired=requested
+const requested=Number(params.get('t'))
+if(Number.isFinite(requested)&&requested>0&&requested<duration)desired=requested
 show(desired)
 if(desired){
   let scene=active
   while(scene>0&&!shots[scene][1])scene--
-  film.poster='art/step-'+(desired>=38.45?'lectern':desired>=34?'aisle':shots[scene][1])+'.jpg'
+  film.poster='art/step-'+(full?shots[scene][1]:desired>=38.45?'lectern':desired>=34?'aisle':shots[scene][1])+'.jpg'
 }
 function status(s){
   hint.textContent=s;hint.hidden=!s
@@ -221,10 +296,11 @@ const toggle=document.querySelector('#toggle'),quiet=document.querySelector('#qu
 const scrub=document.querySelector('#scrub'),clock=document.querySelector('#clock'),expand=document.querySelector('#expand')
 function updateClock(t){
   const sec=Math.floor(t)
+  scrub.max=duration
   scrub.value=t
-  scrub.style.setProperty('--pc',Math.min(100,100*t/40)+'%')
-  scrub.setAttribute('aria-valuetext',sec+'秒 / 40秒')
-  clock.textContent='0:'+String(sec).padStart(2,'0')+' / 0:40'
+  scrub.style.setProperty('--pc',Math.min(100,100*t/duration)+'%')
+  scrub.setAttribute('aria-valuetext',sec+'秒 / '+Math.round(duration)+'秒')
+  clock.textContent=time(t>=duration-.05?Math.round(duration):t)+' / '+time(Math.round(duration))
 }
 function togglePlayback(){
   if(!start.hidden)play(desired)
@@ -263,6 +339,8 @@ film.addEventListener('timeupdate',()=>{if(!pending&&!film.seeking){show(film.cu
 film.addEventListener('seeked',()=>show(film.currentTime))
 film.addEventListener('loadedmetadata',()=>{
   ready=true
+  if(Number.isFinite(film.duration))duration=film.duration
+  updateClock(desired)
   expand.disabled=false;scrub.disabled=false
   if(pending)play(desired)
   else if(desired)film.currentTime=desired
@@ -275,7 +353,7 @@ async function loadVideo(){
   const small=matchMedia('(max-width: 900px)').matches||navigator.connection?.saveData
   // Cache the short edit locally for native controls, including on static
   // hosts that return a complete 200 for every byte-range request.
-  for(const name of small?['walk-720.mp4','walk.mp4']:['walk.mp4','walk-720.mp4']){
+  for(const name of full?[movie+'.mp4']:small?['walk-720.mp4','walk.mp4']:['walk.mp4','walk-720.mp4']){
     try{
       const response=await fetch(name)
       if(!response.ok||!response.headers.get('content-type')?.startsWith('video/'))continue

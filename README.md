@@ -6,6 +6,10 @@
 
 [![原宿駅の山手線ホームを再現した3D画面](og.jpg)](https://gs-harajuku-route.pages.dev/)
 
+## 2倍速で見る
+
+[原宿駅・山手線1番線（1分28秒）](https://gs-harajuku-route.pages.dev/walk?from=harajuku) と [明治神宮前駅・千代田線（1分25秒）](https://gs-harajuku-route.pages.dev/walk?from=chiyoda) の2本です。どちらも自動案内を2倍速にし、ホームから講師卓までを通して収録しました。映像で「ここから歩く」を選ぶと、その時点の歩行位置で3D案内が開きます。
+
 ## 出発地点を選ぶ
 
 | 出発地点 | この案内で通る場所 |
@@ -39,6 +43,8 @@
 
 - [**40秒のダイジェスト**](https://gs-harajuku-route.pages.dev/walk) では、スタバ、階段下、講師卓など10の場面を選んで映像を再生できます。映像の下にあるボタンで、その場所の3D画面を開けます。
 - **自動案内** を押すと、信号待ちや呼び出しを含めて講師卓まで進みます。もう一度押すと一時停止します。速度ボタンで0.75〜2倍に切り替えられます。
+- **進行バー** をクリック、タップ、ドラッグするとその位置に移動できます。再生中なら同じ速さで続き、一時停止中ならその地点に留まります。バーにフォーカスすると左右キーで微調整、Home と End で出発点とゴールに移動できます。
+- **音** は歩き始めると流れます。右上のスピーカーか M キーで全体を消音できます。設定の「BGM」をオフにすると、足音や改札音だけを残せます。
 - **自分で歩く** 場合は画面左のスティックか WASD を使います。前進を続けると進路に沿って曲がります。ドラッグで周囲を見回し、方位ボタンか C キーで進行方向を向き直せます。
 - **ルート** で駅や路線を切り替えたり、見たい地点に移動したりできます。手動の呼び出しでは 011 を入力してください。インターホンは練習用で、実際の発信や録音は行いません。
 - メトロの改札の先では **スタバの両側を見る** から3方向を確認できます。「案内に戻る」で同じ場所から再開します。
@@ -81,6 +87,7 @@ npm run build
 - 経路の確認には `npm test` を使えます。ブラウザでの追加確認は Google Chrome をインストールした環境でビルド後に `npm run check` を実行します。
 - 静止画の再生成は開発サーバーを既定ポートで起動してから別ターミナルで `node tools/stills.mjs` を実行し、改めてビルドします。録画は Chrome と FFmpeg のある環境で以下を実行します。2番線は `--second`、千代田線は `--chiyoda`、副都心線は `--fukutoshin` を指定します。
 - 例として `npm run film -- --chiyoda --draft` で3秒ごとの確認用画像、`npm run film -- --chiyoda --supersample` で案内字幕・合成音・チャプターを含むフルHD動画を書き出します。路線オプションを省略するとJRの1番線から始まります。
+- 2倍速版は `npm run film -- --double --supersample` と `npm run film -- --double --supersample --chiyoda` で収録します。2本とも書き出してから `node tools/compact.mjs` を実行すると、Web向けの720p版と「ここから歩く」で使う0.1秒ごとの位置記録を生成できます。最後に `npm run build` で公開用ファイルにまとめます。
 - 40秒の紹介映像を作る場合は、開発サーバーを起動したまま `node tools/highlights.mjs` を実行します。`npm run build` の際に、生成されたフルHD版とスマホ向けの720p版を `dist/walk.mp4` と `dist/walk-720.mp4` として同梱します。動画はリポジトリの管理対象外です。3D表示中に動画の読み込みは発生しません。
 - Cloudflare Pages には `dist/` のみを直接デプロイします。公開サイトのURLを変える場合は `index.html` と `making.html` のリンクと共有用メタデータも更新してください。
 
@@ -93,6 +100,8 @@ npm run build
 - 現地を実測したモデルではありません。通路や階段の寸法・段数、ホーム上の細部、周囲の建物や広告、交通と信号のタイミング、設備・内装には近似や演出が含まれます。出入口の工事、営業時間、利用可否などはリアルタイムに反映されません。階段を使う経路です。現地では標識・信号・係員の案内に従ってください。
 
 ## 素材
+
+オリジナル曲「表参道口」は [score.mjs](tools/score.mjs) で音程、リズム、音色を組み立てました。エレクトリックピアノ、ベース、ドラムを合成し、2倍速版では講師卓への到着に合わせて最後の和音を鳴らします。3D版のループ音源は `node tools/score.mjs` で再生成できます。
 
 - [Three.js r180](https://github.com/mrdoob/three.js/blob/r180/LICENSE) の MIT ライセンスはビルド時にHTMLへ収録しています。
 - [Poly Haven](https://polyhaven.com/license) の CC0 素材を縮小・圧縮して使用。空は [Kloofendal 48d](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)、建材と路面は [Concrete Floor](https://polyhaven.com/a/concrete_floor)、[Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001)、[Corrugated Iron](https://polyhaven.com/a/corrugated_iron)、[Gravel Stones](https://polyhaven.com/a/gravel_stones)、[Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04)、[Worn Asphalt](https://polyhaven.com/a/worn_asphalt)、[Concrete Pavement](https://polyhaven.com/a/concrete_pavement)、[Bark Brown 02](https://polyhaven.com/a/bark_brown_02)。

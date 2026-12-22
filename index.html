@@ -36,7 +36,7 @@
     </header>
     <nav aria-label="表示と操作">
       <button class="tool wide" id="route" aria-haspopup="dialog" title="ルートを選ぶ" aria-label="ルートを選ぶ"><i data-icon="route"></i><span>ルート</span></button>
-      <button class="tool" id="sound" title="音をオンにする（M）" aria-label="案内音" aria-pressed="false"><i data-icon="mute"></i></button>
+      <button class="tool" id="sound" title="音をオフにする（M）" aria-label="BGM・案内音" aria-pressed="true"><i data-icon="audio"></i></button>
       <button class="tool" id="help" title="操作方法と設定（?）" aria-label="操作方法と設定" aria-haspopup="dialog"><i data-icon="help"></i></button>
       <button class="tool" id="full" title="全画面（F）" aria-label="全画面" aria-pressed="false"><i data-icon="full"></i></button>
     </nav>
@@ -64,9 +64,11 @@
         <button id="play" title="自動案内の開始・一時停止（スペース）"><i data-icon="play"></i><span>自動案内</span></button>
         <button id="speed" aria-label="自動案内の速度を切り替え" title="自動案内の速度を切り替え">1×</button>
       </div>
-      <div class="progress" role="progressbar" aria-label="講師卓までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div id="completion"></div><div id="markers"></div>
+      <div class="progress" id="seek" role="slider" tabindex="0" aria-label="ルート上の移動位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="seekHelp">
+        <div id="completion"></div><div id="markers"></div><span id="playhead"></span><span id="target" hidden></span>
       </div>
+      <span id="seekHelp" hidden>クリックまたはドラッグで移動。左右の矢印キーで微調整、PageUp と PageDown で前後の目印へ移動できます。</span>
+      <span id="seekTip" aria-hidden="true" hidden></span>
     </section>
     <div id="intercom" hidden>
       <button id="dial"><i data-icon="keypad"></i> インターホンを使う</button>
@@ -110,6 +112,7 @@
         <div><dt>早歩き</dt><dd><kbd>Shift</kbd> を押しながら移動</dd></div>
         <div><dt>前進・後退／左右を向く</dt><dd><kbd>↑</kbd><kbd>↓</kbd> ／ <kbd>←</kbd><kbd>→</kbd></dd></div>
         <div><dt>自動案内・一時停止</dt><dd><kbd>Space</kbd></dd></div>
+        <div><dt>途中の地点へ移動</dt><dd>進行バーをタップ・ドラッグ</dd></div>
         <div><dt>進行方向を向く／出発点へ</dt><dd><kbd>C</kbd> ／ <kbd>R</kbd></dd></div>
         <div><dt>案内表示／音／全画面</dt><dd><kbd>H</kbd> ／ <kbd>M</kbd> ／ <kbd>F</kbd></dd></div>
       </dl>
@@ -117,6 +120,7 @@
         <label>足元の矢印<input type="checkbox" id="arrows" checked></label>
         <label>歩行者<input type="checkbox" id="people" checked></label>
         <label>歩くときの視点の揺れ<input type="checkbox" id="motion" checked></label>
+        <label>BGM<small id="musicStatus">歩くときに「表参道口」を再生</small><input type="checkbox" id="music" checked></label>
         <label>案内の読み上げ<small id="voiceStatus"></small><input type="checkbox" id="voice"></label>
         <label>描画の細かさ<select id="quality"><option value="adaptive">自動</option><option value="detail">高精細</option><option value="light">軽量</option></select></label>
       </div>
@@ -124,7 +128,7 @@
       <button class="hideGuide" id="visitNow"><i data-icon="pin"></i> 校舎内を見学する</button>
       <button class="hideGuide" id="hideGuide"><i data-icon="hide"></i> 案内表示を隠す</button>
       <div class="fine">
-        <p><a href="https://gs-harajuku-route.pages.dev/walk" target="_blank" rel="noreferrer">40秒のダイジェスト ↗</a>　 <a href="https://gs-harajuku-route.pages.dev/making" target="_blank" rel="noreferrer">この3D案内の作り方 ↗</a></p>
+        <p><a href="https://gs-harajuku-route.pages.dev/walk" target="_blank" rel="noreferrer">2倍速動画・40秒ダイジェスト ↗</a>　 <a href="https://gs-harajuku-route.pages.dev/making" target="_blank" rel="noreferrer">この3D案内の作り方 ↗</a></p>
         <p>原宿駅は表参道改札・東口、明治神宮前駅は代々木公園方面改札・1番出口を通ります。階段を含む練習用の3Dモデルです。現地では実際の標識と信号に従ってください。駅や建物の設備には接続しません。</p>
         <p>G’s 東京校　東京都渋谷区神宮前6-35-3<br>JUNCTION harajuku 011</p>
         <div><a href="https://www.jreast.co.jp/estation/stations/1256.html" target="_blank" rel="noreferrer">JR東日本の構内図 ↗</a><a href="https://www.tokyometro.jp/station/meiji-jingumae/yardmap/index_print.html" target="_blank" rel="noreferrer">東京メトロの構内図 ↗</a><a href="https://g-s.dev/contents/access_tokyo/" target="_blank" rel="noreferrer">G’s のアクセス案内 ↗</a></div>

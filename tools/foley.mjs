@@ -1,9 +1,10 @@
 // Original, deterministic stereo ambience. All events are locked to the
 // recording's simulated time rather than the capture computer's clock.
 import fs from 'node:fs/promises'
+import {score} from './score.mjs'
 import {clamp, mix} from '../src/route.js'
 const rate=48000,tau=Math.PI*2
-export async function soundtrack(path,frames,fps,r){
+export async function soundtrack(path,frames,fps,r,music=false){
   const samples=Math.round(rate*frames.length/fps)
   const left=new Float32Array(samples),right=new Float32Array(samples)
   let seed=63276
@@ -57,6 +58,7 @@ export async function soundtrack(path,frames,fps,r){
       right[i]=rumble+air*l2+pass*(h2-l2)
     }
   }
+  const airL=music?left.slice():null,airR=music?right.slice():null
   if(r.metro){
     // A short cup-and-saucer clink as we pass the window to our right.
     const near=frames.findIndex(f=>f.s>=m.window)/fps
@@ -96,7 +98,8 @@ export async function soundtrack(path,frames,fps,r){
       done=true
     }
   }
-  for(const [j,hz] of [659.25,830.61,987.76,1244.51,987.76].entries())chime(3.57+j*.244,hz,.615,.081,-.39)
+  const motif=music?[659.25,783.99,987.76,1174.66,987.76]:[659.25,830.61,987.76,1244.51,987.76]
+  for(const [j,hz] of motif.entries())chime(3.57+j*.244,hz,.615,music?.053:.081,-.39)
   let loud=0,peak=0
   for(let i=0;i<samples;i++){
     const fade=Math.min(1,i/(rate*.4),(samples-i)/(rate*1.41))
@@ -105,10 +108,29 @@ export async function soundtrack(path,frames,fps,r){
     peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]))
   }
   const gain=Math.min(.797/peak,.061/Math.sqrt(loud/(2*samples)))
+  if(music){
+    const at=check=>frames.findIndex(check)/fps
+    const landing=at(f=>f.done),intercom=at(f=>f.call>=0),gate=at(f=>f.s>=m.ticket-.8)
+    const [a,b]=score({landing,metro:r.metro})
+    // Leave the cue tones intelligible and resolve the last chord at the lectern.
+    const duck=(t,d)=>.5-.5*Math.cos(Math.PI*clamp(Math.min((t+.34)/.31,(d+.68-t)/.68)))
+    for(let i=0;i<samples;i++){
+      const t=i/rate
+      const f=clamp((samples-i)/rate/1.55)
+      const bed=.90*(1-.387*duck(t-intercom,3.18)-.28*duck(t-gate,.42)-.18*duck(t-3.57,1.2)-.16*duck(t-landing,2.45))*f
+      const fx=gain*(.586+.15*duck(t-intercom,3.18)+.16*duck(t-gate,.42))
+      // Pull back broadband train and road noise under the music. Leave the
+      // footsteps, glass clink, gate beeps and the final four notes distinct.
+      const pad=.48*Math.min(1,t/.4,(samples-i)/(rate*1.41))
+      left[i]=a[i]*bed+(left[i]-airL[i]*pad)*fx
+      right[i]=b[i]*bed+(right[i]-airR[i]*pad)*fx
+    }
+  }
   const pcm=Buffer.allocUnsafe(samples*4)
+  const convert=x=>Math.round(clamp(x*(music?1:gain),-.997,.997)*32767)
   for(let i=0;i<samples;i++){
-    pcm.writeInt16LE(Math.round(left[i]*gain*32767),4*i)
-    pcm.writeInt16LE(Math.round(right[i]*gain*32767),4*i+2)
+    pcm.writeInt16LE(convert(left[i]),4*i)
+    pcm.writeInt16LE(convert(right[i]),4*i+2)
   }
   await fs.writeFile(path,pcm)
 }

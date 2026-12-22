@@ -18,10 +18,12 @@ export function controls(canvas,w,ui) {
       return
     }
     const key=e.code
+    if(e.defaultPrevented)return
     if(w.tour>=0&&/^Digit[1-6]$/.test(key)){ui.visit(Number(key.at(-1))-1);return}
     if(key==='Space'&&e.target.matches('button:focus-visible')&&e.target.id!=='play')return
     if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(key)){
       e.preventDefault()
+      if(['ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(key))ui.unlock()
       held.add(key)
       return
     }
@@ -73,6 +75,7 @@ export function controls(canvas,w,ui) {
   }
   stick.addEventListener('pointerdown',e=>{
     if(pad.id!==null)return
+    ui.unlock()
     pad.id=e.pointerId;stick.setPointerCapture(e.pointerId);handlePad(e)
   })
   stick.addEventListener('pointermove',handlePad)

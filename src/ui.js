@@ -5,6 +5,7 @@ import {icon,setIcon,icons} from './icons.js'
 import {album} from './fallback.js'
 import {chapterAt} from './chapters.js'
 import {makeAudio} from './audio.js'
+import {routeSlider} from './seek.js'
 const $=id=>document.getElementById(id)
 const action=(id,fn)=>$(id).addEventListener('click',fn)
 const label=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
@@ -14,7 +15,27 @@ const metroStorey={start:'B3',stairs:'B3 → B1',fEsc:'B5 → B4',fUpper:'B4',li
 export function userInterface(w,settings){
   icons()
   const audio=makeAudio()
-  let progressMarks=[]
+  // Keep the mute switch separate from the BGM preference. Web Audio is
+  // unlocked only by play, an explicit sound action or manual movement.
+  const readPref=key=>{try{return localStorage.getItem('gs-route-'+key)!=='off'}catch{return true}}
+  const savePref=(key,on)=>{try{localStorage.setItem('gs-route-'+key,on?'on':'off')}catch{}}
+  let enabled=readPref('sound')
+  $('music').checked=readPref('music')
+  audio.setMusic($('music').checked)
+  function soundIcon(){
+    $('sound').setAttribute('aria-pressed',enabled)
+    $('sound').title=enabled?'音をオフにする（M）':'音をオンにする（M）'
+    setIcon($('sound').firstElementChild,enabled?'audio':'mute')
+  }
+  soundIcon()
+  function unlock(){
+    if(enabled&&!audio.enabled){
+      enabled=audio.setEnabled(true,false)
+      if(!enabled){soundIcon();toast('この環境では音を再生できません')}
+    }
+  }
+  const slider=routeSlider(w,{clear:settings.clear,focus,refresh:()=>update(true),
+    commit(){address(null,null,w.s/w.r.length*100);update(true)}})
   const data=$('hud').classList
   const opts={arrows:true,people:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,quality:'adaptive'}
   $('motion').checked=opts.motion
@@ -59,14 +80,15 @@ export function userInterface(w,settings){
       if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()
     })
   }
-  function address(at,shop){
+  function address(at,shop,percent){
     if(!__DEV__ && location.protocol.startsWith('http')){
       const url=new URL(location.href),n=w.r.n
-      for(const k of ['platform','from','at','shop'])url.searchParams.delete(k)
+      for(const k of ['platform','from','at','shop','pos'])url.searchParams.delete(k)
       if(n>2)url.searchParams.set('from',n===3?'chiyoda':'fukutoshin')
       if(n===2)url.searchParams.set('platform','2')
       if(at&&at!=='start')url.searchParams.set('at',at)
       if(shop)url.searchParams.set('shop',shop)
+      if(percent>0)url.searchParams.set('pos',Number(percent.toFixed(5)))
       try{history.replaceState(null,'',url)}catch{}
     }
   }
@@ -82,6 +104,7 @@ export function userInterface(w,settings){
     if(w.tour>=0){visit(-1);return}
     settings.clear()
     if(w.arrived)address()
+    if(!w.auto)unlock()
     w.setAuto(!w.auto)
     focus();update(true)
   }
@@ -93,15 +116,25 @@ export function userInterface(w,settings){
     focus()
   }
   function sound(){
-    const e=audio.setEnabled(!audio.enabled)
-    $('sound').setAttribute('aria-pressed',e)
-    $('sound').title=e?'音をオフにする（M）':'音をオンにする（M）'
-    setIcon($('sound').firstElementChild,e?'audio':'mute')
-    if(!e&&$('voice').checked){$('voice').checked=false;audio.setVoice(false)}
-    if(!sheet()){toast(e?'案内音をオンにしました':'案内音はオフです');focus()}
+    enabled=!enabled
+    if(enabled)unlock()
+    else audio.setEnabled(false)
+    savePref('sound',enabled)
+    soundIcon()
+    if(!enabled&&$('voice').checked){$('voice').checked=false;audio.setVoice(false)}
+    if(!sheet()){toast(enabled?'音をオンにしました':'音をオフにしました');focus()}
   }
+  $('music').addEventListener('change',()=>{
+    const value=$('music').checked
+    savePref('music',value)
+    audio.setMusic(value)
+    if(value&&!enabled)sound()
+  })
   $('voice').addEventListener('change',()=>{
-    if($('voice').checked&&!audio.enabled)sound()
+    if($('voice').checked){
+      if(!enabled)sound()
+      else unlock()
+    }
     audio.setVoice($('voice').checked)
   })
   async function fullscreen(){
@@ -149,6 +182,7 @@ export function userInterface(w,settings){
   }
   function dial(){
     if(!w.canCall||sheet())return
+    unlock()
     w.setAuto(false)
     keys=''
     align()
@@ -236,7 +270,7 @@ export function userInterface(w,settings){
   action('swap',()=>go(w.r.metro?1:3,0))
   action('route',map);action('origin',map);action('minimap',map)
   for(const [id,fn] of Object.entries({play,align,restart,sound,full:fullscreen,help,dial}))action(id,fn)
-  let oldTitle='',oldIcon='',oldSection=-1,oldMode='',version=-1,lastDraw=-1,prevPercent=-1
+  let oldTitle='',oldIcon='',oldSection=-1,oldMode='',version=-1,lastDraw=-1
   function update(force=false){
     if(version!==w.version){
       version=w.version;force=true
@@ -254,11 +288,6 @@ export function userInterface(w,settings){
         el.classList.toggle('metro',w.r.metro)
       }
       document.documentElement.style.setProperty('--line-color',w.r.metro?n===4?'#c07a49':'#00b98c':'var(--green)')
-      progressMarks=w.r.sections.map(v=>v.id)
-      const marks=progressMarks.map(id=>{
-        const el=document.createElement('i');el.style.left=(w.r.mark[id]/w.r.length*100)+'%';return el
-      })
-      $('markers').replaceChildren(...marks)
     }
     const cue=w.cue,s=w.section
     $('checkCafe').hidden=!w.nearCafe||w.tour>=0
@@ -296,14 +325,8 @@ export function userInterface(w,settings){
     }
     if(force||s.i!==oldSection){
       label('place',s.title);oldSection=s.i
-      for(const [i,el] of Array.from($('markers').children).entries())el.classList.toggle('past',w.r.mark[progressMarks[i]]<=w.s+.1)
     }
-    const pct=Math.floor(100*w.s/w.r.length)
-    if(force||pct!==prevPercent){
-      document.querySelector('.progress').setAttribute('aria-valuenow',pct)
-      prevPercent=pct
-    }
-    $('completion').style.transform='scaleX('+w.s/w.r.length+')'
+    slider.update()
     const intercom=w.onCall||w.canCall&&!w.auto
     data.toggle('calling',intercom)
     $('intercom').hidden=!intercom
@@ -318,7 +341,7 @@ export function userInterface(w,settings){
       lastDraw=w.time
     }
     if(force&&$('mapSheet').open)drawMap($('overview'),w,true)
-    if(!sheet())audio.update(w)
+    if(!sheet()&&!slider.seeking())audio.update(w)
   }
-  return {opts,update,visit,opened:sheet,play,restart,sound,fullscreen,help,map,hidden,toggleHUD,dial,keyEntry,align,audio,toast}
+  return {opts,update,visit,unlock,seeking:slider.seeking,opened:sheet,play,restart,sound,fullscreen,help,map,hidden,toggleHUD,dial,keyEntry,align,audio,toast}
 }

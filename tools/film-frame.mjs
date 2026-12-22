@@ -1,6 +1,6 @@
 // Runs inside the local QA browser. The GPU view and path are exactly the same
 // as in the interactive edition. The 2D pass only adds wayfinding captions.
-export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1}){
+export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1,double=false}){
   const {w,ui}=window.qa
   const scene=document.querySelector('#scene')
   const film=document.createElement('canvas')
@@ -16,8 +16,19 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1
   const clamp=x=>Math.min(1,Math.max(0,x))
   const angle=x=>Math.atan2(Math.sin(x),Math.cos(x))
   let rate=1
+  if(double){
+    const speed=document.querySelector('#speed')
+    speed.click();speed.click()
+    document.querySelector('#play').click()
+    if(w.speed!==2||!w.auto)throw Error('Failed to start 2× guidance')
+  }
   function tick(real){
     wall+=real
+    if(double){
+      if(w.arrived)linger+=real
+      w.step(real*w.speed)
+      return
+    }
     if(wall<1.72){w.step(real);return}
     if(w.arrived){linger+=real;w.step(real);return}
     if(!w.auto)w.setAuto(true)
@@ -70,6 +81,10 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1
     rect(53,132,283,45,26,'#122228e2')
     rect(77,149,13,13,7,color)
     text(line,102,155,22,pale,600)
+    if(double){
+      rect(346,132,88,45,23,'#ffdb3d')
+      text('2×',390,155,28,ink,780,'center')
+    }
     const stage=section.title
     c.font='600 26px "Hiragino Sans",sans-serif'
     const len=c.measureText(stage).width+122
@@ -120,8 +135,8 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1
     overlay()
     return {
       data:film.toDataURL('image/jpeg',samples>1?.968:.941).slice(23),
-      state:{frame:frame++,s:w.s,sim:w.time,d:w.distance,call:w.callTime,stopped:w.stopped,at:w.section.id,cue:w.cue.title,done:w.arrived},
-      end:linger>=3.55
+      state:{frame:frame++,speed:w.speed,s:w.s,sim:w.time,d:w.distance,call:w.callTime,stopped:w.stopped,at:w.section.id,cue:w.cue.title,done:w.arrived},
+      end:linger>=(double?2.45:3.55)
     }
   }
 }
