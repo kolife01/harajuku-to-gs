@@ -1,3 +1,4 @@
+import {stationFrame,stationPoint,metropia} from './metro-route.js'
 import {clamp} from './route.js'
 const {PI,sin,cos}=Math
 const ink='#1b2d31',build='#354749',floor='#51635e',soft='#45595c',road='#192a30',line='#71807a'
@@ -21,9 +22,9 @@ export function drawMap(canvas,w,full=false){
   const wide=width>height*1.62
   const r=w.r,m=r.mark
   const rot=full?(wide?-PI/2:0):w.heading+PI
-  const scale=full?Math.min((wide?height:width)/101,(wide?width:height)/173):
+  const scale=full?Math.min((wide?height:width)/101,(wide?width:height)/187):
     width/(w.s>m.ring?18.5:w.s>m.outside?42:28)
-  const midX=full?22:w.x,midZ=full?56:w.z
+  const midX=full?22:w.x,midZ=full?64:w.z
   const originX=width*.5,originY=height*(full?.5:.591)
   function xy(x,z){
     const u=(x-midX)*scale,v=(z-midZ)*scale
@@ -51,7 +52,7 @@ export function drawMap(canvas,w,full=false){
     // Fold the stacked levels into a transit-style strip. A plan view would
     // put the two passes through B1 and the street on top of each other.
     const station=r.n===3?[['start','千代田線','B3']]:[['start','副都心線','B5'],['transfer','連絡通路','B4'],['chiyoda','千代田線','B3']]
-    const items=[...station,['ticket','代々木公園方面改札','B1'],['coffee','スターバックス','B1'],['outside','1番出口','地上'],['ring','丸いゲート',''],['call','呼び出し 011',''],['desk','G’s 東京校 受付','']]
+    const items=[...station,['ticket','代々木公園方面改札','B1'],['coffee','ドーナツ店・スタバ','B1'],['outside','1番出口','地上'],['ring','丸いゲート',''],['call','呼び出し 011',''],['lectern','G’s 東京校 講師卓','']]
     const side=width>height*1.46
     const compact=side&&width<506
     const list=compact?items.filter(a=>!['transfer','call','ring'].includes(a[0])):items
@@ -67,7 +68,7 @@ export function drawMap(canvas,w,full=false){
       const col=i===idx?'#ffe05a':i<idx?'#adbcba':'#ffffff'
       dot(u,v,5,col,ink)
       if(side){
-        const value=({start:r.n===4?'副都心線':'千代田線',ticket:'改札',coffee:'スタバ',desk:'受付',call:'011',transfer:'連絡',ring:'ゲート'})[id]||name
+        const value=({start:r.n===4?'副都心線':'千代田線',ticket:'改札',coffee:'店前',lectern:'講師卓',call:'011',transfer:'連絡',ring:'ゲート'})[id]||name
         txt(u,v+(i%2?20:-20),value,col,10)
       }else{
         txt(u+17,v,name,col,clamp(width*.043,10,14),'left')
@@ -85,6 +86,8 @@ export function drawMap(canvas,w,full=false){
   }
   const underground=r.metro&&w.s<m.outside-.86
   if(underground){
+    c.save()
+    c.translate(stationFrame.x,stationFrame.z);c.rotate(-stationFrame.yaw)
     rect(-2,34,280,98,'#182a2e')
     if(r.n===4&&w.s<m.fUpper-.5){
       rect(248.33,1,12.24,137,floor)
@@ -104,12 +107,18 @@ export function drawMap(canvas,w,full=false){
         for(let j=0;j<19;j++)rect(x+j*a/19,71.62,.17,5.21,line)
       }
     }else{
-      rect(21.5,66.5,63,18.36,floor);rect(8,66.5,16,7.4,floor)
-      rect(21.5,84.85,6.04,24.6,floor)
+      rect(21.5,66.5,63,18.36,floor);rect(3.4,66.5,18.11,8.44,floor)
+      rect(1.25,82.76,29.02,5.43,floor)
       rect(38.9,71.4,18.6,5.02,build);rect(69.3,72.25,15.58,3.53,build)
-      rect(10.5,79,11,21.6,'#256657')
+      rect(metropia.back,metropia.right,metropia.division-metropia.back,7.82,'#256657')
+      rect(metropia.division,metropia.right,3.02,7.82,'#334849')
+      rect(metropia.division,76.51,3.02,4.112,'#9f614d')
+      rect(25.93,81.59,1.33,1.33,build)
       rect(29.1,83.57,7.84,1.29,'#749696')
       for(let j=0;j<7;j++)rect(41.43,76.685+1.13*j,2.14,.32,ink)
+    }
+    c.restore()
+    if(w.s>=m.upper-1){
       rect(27.54,105.2,17.68,4.26,soft);rect(41.67,100,3.57,5.3,soft)
       for(let j=0;j<21;j++)rect(27.54+j*.62,105.2,.19,4.15,line)
       for(let j=0;j<9;j++)rect(41.67,100+j*.61,3.52,.17,line)
@@ -164,13 +173,15 @@ export function drawMap(canvas,w,full=false){
   rect(46.75,122,7.51,5.68,floor)
   if(full||w.s>m.pantry){
     rect(45.06,124.48,3.3,7.3,floor)
-    rect(39.91,131.65,13.7,15.11,floor)
+    rect(39.91,131.65,13.7,17.86,floor)
     rect(47.69,132.1,.58,4.1,'#d7e8ef')
     rect(45.1,131.5,1.95,.23,'#86bcce')
     rect(45.14,125.98,.19,.78,'#bf986c')
     for(let j=0;j<3;j++)rect(44.1,136.02+j*.93,.83,.8,'#c2beb0')
     rect(41.07,135.53,1.78,4.91,build)
-    for(const x of [41.56,48.17])for(let j=0;j<2;j++)rect(x,142.3+2.27*j,2.8,1.23,build)
+    for(const x of [40.3,47.5])rect(x,141.48,5.1,.2,build)
+    for(const s of [-1,1])for(const x of [2.01,4.325])for(let j=0;j<2;j++)rect(45.93+s*x,142.46+3.02*j,1.06,2.14,build)
+    rect(45.84,148.13,1.24,.72,'#e6b26d')
   }
   for(const [x,z] of [[53,102],[53,105.43],[48.33,122.24],[48.33,125.17]]){
     for(let j=0;j<8;j++)rect(x+.4*j,z,.17,2.42,'#364c50')
@@ -187,29 +198,29 @@ export function drawMap(canvas,w,full=false){
   if(full){
     const font=wide?9:11
     const large=wide?height>=185:width>=280&&height>305
-    for(const id of ['start','gateTurn','porch','safe1','ring','call','desk']){
+    for(const id of ['start','gateTurn','porch','safe1','ring','call','lectern']){
       const [x,y]=at(id)
       dot(x,y,2.97,m[id]<w.s?'#adbbba':'#fff','#283737')
     }
     const labels=wide?[
       ['start','原宿駅',0,16],['gateTurn','表参道改札',-4,15],['porch','東口',-5,19],
-      ['safe1','交差点',-10,-14],['ring','丸いゲート',-2,26],['desk','G’s',0,26]
+      ['safe1','交差点',-10,-14],['ring','丸いゲート',-2,26],['lectern','G’s',0,26]
     ]:[
       ['start','原宿駅',12,-1,'left'],['gateTurn','表参道改札',-10,-17,'right'],
       ['porch','東口',9,1,'left'],['safe1','原宿駅前',12,5,'left'],
-      ['ring','丸いゲート',-14,1,'right'],['call','011',16,6,'left'],['desk','G’s 東京校',-13,0,'right']
+      ['ring','丸いゲート',-14,1,'right'],['call','011',16,6,'left'],['lectern','G’s 東京校',-13,0,'right']
     ]
     for(const [id,label,dx,dy,align] of labels){
-      if(!large&&!['start','gateTurn','desk','ring'].includes(id))continue
+      if(!large&&!['start','gateTurn','lectern','ring'].includes(id))continue
       const [x,y]=at(id)
       const pos=x+dx
       const len=label.length*font
       txt(align==='right'?Math.max(pos,len+5):align==='left'?Math.min(pos,width-len-4):clamp(pos,len/2+3,width-len/2-3),clamp(y+dy,9,height-9),label,'#f3f7f3',font,align)
     }
   }else{
-    const [x,y]=at(underground?w.s<m.ticket?'ticket':w.s<m.store?'coffee':'outside':w.s<m.ring?'ring':'desk')
+    const [x,y]=at(underground?w.s<m.ticket?'ticket':w.s<m.store?'coffee':'outside':w.s<m.ring?'ring':'lectern')
     if(underground&&w.s>=m.beyond-6&&w.s<m.exitTurn){
-      const [sx,sy]=xy(19.8,85.07)
+      const [sx,sy]=xy(...stationPoint(metropia.window,79.04))
       dot(sx,sy,8,'#007751','#f5fff6');txt(sx,sy,'☕','#ffffff',9)
     }
     dot(x,y,4,'#fdfdf4',ink)

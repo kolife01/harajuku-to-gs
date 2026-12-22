@@ -3,11 +3,12 @@ import {chromium} from 'playwright'
 import {chapters} from '../src/chapters.js'
 import fs from 'node:fs/promises'
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']})
-const p=await browser.newPage({viewport:{width:896,height:504}})
+const p=await browser.newPage({viewport:{width:1152,height:648}})
 p.on('pageerror',e=>console.error(e))
 try{
   await p.goto('http://127.0.0.1:5329/?qa&clean')
   await p.waitForFunction(()=>window.qa)
+  await p.evaluate(()=>qa.render.resize(1.44))
   const seen=new Set()
   for(const n of [1,2,3,4]){
     for(const [tag,id,shift,_,__,az] of chapters(n)){
@@ -18,8 +19,12 @@ try{
         qa.goto(n,qa.w.r.mark[id]+shift,0,az)
         if(tag==='pantry'){qa.w.pantry=0;qa.draw(true)}
       },{id,shift,n,az,tag})
-      await p.screenshot({type:'jpeg',quality:81,path:'art/step-'+tag+'.jpg'})
+      await p.screenshot({type:'jpeg',quality:88,path:'art/step-'+tag+'.jpg'})
     }
+  }
+  for(const [i,label] of ['front','window','entry'].entries()){
+    await p.evaluate(i=>{qa.w.goto(3,0);qa.w.goto(3,qa.w.r.mark.coffee);qa.w.inspect(i);qa.draw(true)},i)
+    await p.screenshot({type:'jpeg',quality:90,path:'art/step-cafe-'+label+'.jpg'})
   }
   await p.setViewportSize({width:1920,height:1080})
   await p.goto('http://127.0.0.1:5329/?qa')

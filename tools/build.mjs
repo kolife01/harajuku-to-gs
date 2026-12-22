@@ -48,6 +48,8 @@ if(serve){
 }else{
   await fs.mkdir('dist',{recursive:true})
   await fs.copyFile('og.jpg','dist/og.jpg')
+  // The optional reel is fetched only when a visitor follows its link.
+  await fs.copyFile(preview+'/Harajuku-40s.mp4','dist/walk.mp4').catch(e=>{if(e.code!=='ENOENT')throw e})
   await fs.copyFile('making.html','dist/making.html')
   await fs.cp('art','dist/art',{recursive:true})
   await fs.writeFile('dist/index.html',await page())

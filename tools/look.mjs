@@ -15,6 +15,14 @@ for(const a of process.argv.slice(2).filter(a=>!a.startsWith('--'))){
   let [id,offset=0,az,pitch,t=0,n=1]=a.split(',')
   await page.evaluate(([id,offset,az,pitch,t,n])=>{
     qa.w.goto(+n,0)
+    if(id.startsWith('shop')){
+      qa.w.goto(+n,qa.w.r.mark.coffee)
+      qa.w.inspect(Number(id.slice(4)))
+      if(offset)qa.w.z+=Number(offset)
+      if(az)qa.w.heading=+az
+      if(pitch)qa.w.pitch=+pitch
+      qa.draw(true);return
+    }
     if(id.startsWith('view')){qa.ui.visit(Number(id.slice(4)));qa.draw(true);return}
     const s=Number(id)>=0?Number(id):qa.w.r.mark[id]
     if(s===undefined)throw Error('Location '+id)

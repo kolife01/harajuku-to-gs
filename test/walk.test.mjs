@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {levels} from '../src/metro-route.js'
+import {chapters} from '../src/chapters.js'
 import {Walk} from '../src/walk.js'
 import {angle,look,top,base,street,crosses,routes,greenDuration,crossingCycle} from '../src/route.js'
 import {lanes,progressAt} from '../src/life/waves.js'
@@ -9,7 +10,7 @@ const close=(actual,want,eps=.001)=>assert(Math.abs(actual-want)<=eps,actual+' e
 for(const r of routes){
   const m=r.mark
   test('Platform '+r.n+' has a continuous eye line with every stair flight',()=>{
-    assert.equal(r.sections.length,[13,13,14,18][r.n-1])
+    assert.equal(r.sections.length,[17,17,18,22][r.n-1])
     assert.equal(Object.keys(m).length,r.nodes.length)
     let prev=-1
     for(const node of r.nodes){
@@ -21,7 +22,7 @@ for(const r of routes){
       prev=p.s
     }
     assert.equal(r.stairs.length,[7,7,11,12][r.n-1])
-    for(const [id,level] of Object.entries({...(r.metro?{start:r.n===4?levels.b5:levels.b3,upper:levels.b1,ticket:levels.b1}:{up:0,upper:top,ticket:top}),outside:street,ring:street,lower2:0,call:0,campus:base,desk:base})){
+    for(const [id,level] of Object.entries({...(r.metro?{start:r.n===4?levels.b5:levels.b3,upper:levels.b1,ticket:levels.b1}:{up:0,upper:top,ticket:top}),outside:street,ring:street,lower2:0,call:0,campus:base,desk:base,lectern:base})){
       close(r.at(m[id]).y,level)
     }
     let a=look(r,0)
@@ -36,7 +37,7 @@ for(const r of routes){
     assert(r.at(m.pantry).x>r.at(m.passage).x)
   })
   for(const mode of ['auto','forward','fast']){
-    test('Platform '+r.n+' reaches reception with '+mode+' control',()=>{
+    test('Platform '+r.n+' passes reception and reaches the lectern with '+mode+' control',()=>{
       const w=new Walk(r.n)
       const auto=mode==='auto'
       w.setAuto(auto)
@@ -62,7 +63,7 @@ for(const r of routes){
       }
       assert(w.arrived,'stalled at '+w.s)
       assert.equal(w.auto,false)
-      assert.equal(w.section.id,'campus')
+      assert.equal(w.section.id,'lectern')
       assert.equal(w.cue.icon,'arrived')
       assert.equal(seen.size,r.sections.length)
       assert.equal(lit.size,r.crossings.length)
@@ -151,7 +152,7 @@ for(const r of routes){
     w.step(6,{side:1,fast:true});assert(w.x-r.at(0).x>-1.43)
     w.goto(r.n,m.ticket)
     w.step(1.5,{side:1})
-    assert(Math.abs(w.z-r.at(m.ticket).z)<.28)
+    assert(Math.abs(r.metro?w.x-r.at(m.ticket).x:w.z-r.at(m.ticket).z)<.28)
     w.goto(r.n,m.lower2)
     assert(!w.call())
     w.step(4,{forward:1})
@@ -199,7 +200,7 @@ test('Side-steps at turns can recover using either assisted forward or auto',()=
       w.goto(n,s)
       w.step(.48,{side,fast:true})
       const before=w.s
-      // A side-step near the counter can reach it. Auto there intentionally replays.
+      // A side-step near the lectern can reach it. Auto there intentionally replays.
       if(w.arrived){close(w.s,w.r.length);continue}
       if(auto)w.setAuto(true)
       w.step(5.2,auto?{}:{forward:1})
@@ -231,7 +232,39 @@ for(const r of routes){
     assert.equal(seen.size,6)
     w.visit(-1);close(w.s,r.length)
   })
+  test('Route '+r.n+' ends facing the luminous desk in both 3D and the still guide',()=>{
+    const items=chapters(r.n)
+    for(const [tag,id] of items)assert(Object.hasOwn(m,id),tag)
+    assert.equal(items.at(-1)[0],'lectern')
+    for(let s=m.partition;s<=m.lectern;s+=.07){
+      close(r.at(s).x,46.46)
+      close(look(r,s).az,0)
+    }
+    const w=new Walk(r.n)
+    w.goto(r.n,m.partition,true)
+    w.step(10)
+    assert(w.arrived)
+    close(Math.cos(w.heading),1)
+    close(w.pitch,-.434,.01)
+  })
   if(!r.metro)continue
+  test('Metro '+r.n+' returns to the same point after viewing both sides of the cafe',()=>{
+    const w=new Walk(r.n)
+    w.goto(r.n,m.coffee,true)
+    const pose=()=>[w.s,w.heading,w.pitch,w.x,w.z,w.auto]
+    const before=pose()
+    for(const v of [0,1,2]){
+      w.inspect(v)
+      assert(w.preview&&!w.auto)
+      w.pan(.454,-.073)
+      w.step(2.17)
+      close(w.s,m.coffee)
+    }
+    w.visit(-1)
+    assert.deepEqual(pose(),before)
+    w.step(3.4)
+    assert(w.s>m.coffee)
+  })
   test('Metro '+r.n+' reaches exit 1 via the unpaid side, turns to the ring without crossing traffic',()=>{
     assert.equal(r.crossings.length,0)
     assert(m.ticket<m.coffee&&m.coffee<m.store&&m.store<m.exit1&&m.exit1<m.exitUp)
@@ -239,7 +272,7 @@ for(const r of routes){
     const w=new Walk(r.n)
     w.goto(r.n,m.coffee-1,true);w.step(1.36)
     close(w.s,m.coffee)
-    assert(Math.sin(w.heading)<-.78)
+    assert(Math.cos(w.heading)>.92)
     for(let s=m.ticket;s<m.exitTurn;s+=.1)close(r.at(s).y,levels.b1)
     for(let s=m.outside;s<m.ring;s+=.1){
       const {x,y,z}=r.at(s);assert(x>=41.5&&z>=94);close(y,street)

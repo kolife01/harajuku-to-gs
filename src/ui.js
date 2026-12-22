@@ -1,4 +1,4 @@
-import {followAngle,views} from './walk.js'
+import {followAngle,views,shopViews} from './walk.js'
 import {look,angle} from './route.js'
 import {drawMap} from './map.js'
 import {icon,setIcon,icons} from './icons.js'
@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id)
 const action=(id,fn)=>$(id).addEventListener('click',fn)
 const label=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
 const sheet=()=>document.querySelector('dialog[open]')
-const storey={start:'山手線',stairs:'ホーム → 2階',left:'2階',gateTurn:'2階',concourse:'東口',trees:'屋外',safe1:'屋外',safe2:'入口',logo:'入口階',lower2:'館内',lounge:'館内',pantry:'館内',campus:'校舎'}
+const storey={start:'山手線',stairs:'ホーム → 2階',left:'2階',gateTurn:'2階',concourse:'東口',trees:'屋外',safe1:'屋外',safe2:'入口',logo:'入口階',lower2:'館内',lounge:'館内',pantry:'館内',campus:'校舎',desk:'校舎',commons:'校舎',classroom:'校舎',lectern:'校舎'}
 const metroStorey={start:'B3',stairs:'B3 → B1',fEsc:'B5 → B4',fUpper:'B4',link:'B4',transferUp:'B4 → B3',chiyoda:'B3',escalator:'B3 → B1',upper:'B1',gateTurn:'B1',concourse:'B1',window:'B1',exitTurn:'B1 → 地上',outside:'地上'}
 export function userInterface(w,settings){
   icons()
@@ -59,15 +59,20 @@ export function userInterface(w,settings){
       if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()
     })
   }
-  function go(n,s){
-    w.goto(n,s)
+  function address(at,shop){
     if(!__DEV__ && location.protocol.startsWith('http')){
-      const url=new URL(location.href)
-      for(const k of ['platform','from','at'])url.searchParams.delete(k)
+      const url=new URL(location.href),n=w.r.n
+      for(const k of ['platform','from','at','shop'])url.searchParams.delete(k)
       if(n>2)url.searchParams.set('from',n===3?'chiyoda':'fukutoshin')
       if(n===2)url.searchParams.set('platform','2')
+      if(at&&at!=='start')url.searchParams.set('at',at)
+      if(shop)url.searchParams.set('shop',shop)
       try{history.replaceState(null,'',url)}catch{}
     }
+  }
+  function go(n,s,at){
+    w.goto(n,s)
+    address(at)
     sheet()?.close()
     settings.clear()
     update(true)
@@ -76,6 +81,7 @@ export function userInterface(w,settings){
   function play(){
     if(w.tour>=0){visit(-1);return}
     settings.clear()
+    if(w.arrived)address()
     w.setAuto(!w.auto)
     focus();update(true)
   }
@@ -122,7 +128,7 @@ export function userInterface(w,settings){
       const btn=document.createElement('button')
       btn.innerHTML='<span class="index">'+(s.i<i?icon('ok'):String(s.i+1).padStart(2,'0'))+'</span><span class="stop"><b>'+s.title+'</b><small>'+s.detail+'</small></span>'+icon('next')
       if(s.i===i)btn.setAttribute('aria-current','step')
-      btn.addEventListener('click',()=>go(w.r.n,s.id==='lower2'?w.r.mark.call:s.id==='campus'?s.s-.81:s.s))
+      btn.addEventListener('click',()=>go(w.r.n,s.id==='lower2'?w.r.mark.call:s.id==='campus'?s.s-.81:s.s,s.id==='lower2'?'call':s.id))
       li.append(btn)
       return li
     })
@@ -187,25 +193,45 @@ export function userInterface(w,settings){
   })
   action('stills',()=>{
     $('settings').close()
-    album($('album'),w.r.n,chapterAt(w));show('album')
+    album($('album'),w.r.n,chapterAt(w),w.preview?w.tour:-1);show('album')
   })
   action('hideGuide',()=>{$('settings').close();toggleHUD()})
   action('unhide',toggleHUD)
   function visit(i){
     sheet()?.close()
     settings.clear()
+    const checking=!!w.preview
     w.visit(i)
+    if(checking)address(w.section.id,shopViews[i]?.id)
+    if(w.arrived)address('lectern')
     update(true)
     focus()
   }
-  for(const [i,v] of views.entries()){
-    const b=document.createElement('button')
-    b.textContent=v.label
-    b.addEventListener('click',()=>visit(i))
-    $('views').append(b)
+  action('checkCafe',()=>{
+    settings.clear()
+    w.inspect(w.s>w.r.mark.roundel?1:0)
+    address(w.section.id,shopViews[w.tour]?.id)
+    update(true);focus()
+  })
+  function selectViews(){
+    const cafe=!!w.preview,set=cafe?shopViews:views
+    if($('visit').classList.contains('isCafe')!==cafe||!$('views').childElementCount){
+      $('visit').classList.toggle('isCafe',cafe)
+      $('visit').setAttribute('aria-label',cafe?'改札前の目印を確認':'校舎を見学')
+      label('backLabel',cafe?'案内に戻る':'講師卓に戻る')
+      $('views').replaceChildren(...set.map((v,i)=>{
+        const b=document.createElement('button')
+        b.textContent=v.label
+        b.addEventListener('click',()=>visit(i))
+        return b
+      }))
+    }
+    const v=set[w.tour]
+    label('viewName',v.name||v.label)
+    for(const [j,b] of Array.from($('views').children).entries())b.setAttribute('aria-pressed',w.tour===j)
   }
   action('explore',()=>visit(0))
-  action('visitNow',()=>visit(0))
+  action('visitNow',()=>{if(w.preview)w.visit(-1);visit(0)})
   action('backToWalk',()=>visit(-1))
   action('swap',()=>go(w.r.metro?1:3,0))
   action('route',map);action('origin',map);action('minimap',map)
@@ -228,22 +254,20 @@ export function userInterface(w,settings){
         el.classList.toggle('metro',w.r.metro)
       }
       document.documentElement.style.setProperty('--line-color',w.r.metro?n===4?'#c07a49':'#00b98c':'var(--green)')
-      progressMarks=w.r.sections.map(v=>v.id).concat('desk')
+      progressMarks=w.r.sections.map(v=>v.id)
       const marks=progressMarks.map(id=>{
         const el=document.createElement('i');el.style.left=(w.r.mark[id]/w.r.length*100)+'%';return el
       })
       $('markers').replaceChildren(...marks)
     }
     const cue=w.cue,s=w.section
+    $('checkCafe').hidden=!w.nearCafe||w.tour>=0
     if(force||w.arrived!==data.contains('done')||w.tour!==Number($('visit').dataset.view)){
       $('visit').dataset.view=w.tour
       data.toggle('tour',w.tour>=0)
       $('visit').hidden=w.tour<0
       $('explore').hidden=!w.arrived||w.tour>=0
-      if(w.tour>=0){
-        label('viewName',views[w.tour].label)
-        for(const [j,b] of Array.from($('views').children).entries())b.setAttribute('aria-pressed',w.tour===j)
-      }
+      if(w.tour>=0)selectViews()
     }
     if(force||oldTitle!==cue.title||oldIcon!==cue.icon){
       oldTitle=cue.title;oldIcon=cue.icon

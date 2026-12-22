@@ -1,7 +1,7 @@
 import {Reflector} from 'three/addons/objects/Reflector.js'
-import {T,world,zones,pi,half,V} from './world.js'
+import {T,world,zones,pi,half} from './world.js'
 import {reflected,reflection,project,reflecting,images} from './surface.js'
-import {clamp,street,top,base} from './route.js'
+import {clamp,smooth,base} from './route.js'
 import {optics} from './optics.js'
 function sky(){
   const dome=new T.Mesh(new T.SphereGeometry(405,36,20),new T.ShaderMaterial({
@@ -81,8 +81,10 @@ export function makeRender(canvas,low){
     new T.CubeCamera(.065,43,indoor).translateX(45).translateY(1.45).translateZ(111.4).update(renderer,world)
     env.push(indoor.texture)
     const underground=rt.clone()
-    new T.CubeCamera(.075,39,underground).translateX(25.61).translateY(-3.72).translateZ(81.43).update(renderer,world)
+    sun.intensity=0
+    new T.CubeCamera(.075,39,underground).translateX(24.22).translateY(-3.72).translateZ(93.61).update(renderer,world)
     env.push(underground.texture)
+    sun.intensity=3.34
     for(const v of platforms.lines)v.train.group.visible=true
     reflected.value=rt.texture
   }
@@ -93,9 +95,24 @@ export function makeRender(canvas,low){
     camera.position.set(x,y+1.607+.014*walking,z)
     const narrow=clamp((1.07-camera.aspect)/.61)
     const startPan=-.143*narrow*clamp(1-s/9)
-    camera.rotation.set(w.pitch,w.heading+pi+startPan,.0019*walking,'YXZ')
+    // A portrait crop needs to include both the overhead Exit 1 arrow
+    // and the kiosk. Inspection points can step back within the same aisle.
+    const forkPan=r.metro&&w.tour<0?.104*narrow*Math.exp(-(((s-m.coffee)/2.86)**2)):0
+    if(w.preview&&w.tour===0){
+      camera.position.x+=.51*narrow
+      camera.position.z-=2.944*narrow
+    }
+    // In landscape the side window and doorway fit side by side. Align closer
+    // to the illuminated lintel in tall viewports, without moving indoors.
+    const doorway=w.preview&&w.tour===2?narrow:0
+    camera.position.z+=2.18*doorway
+    camera.position.x-=.36*doorway
+    camera.rotation.set(w.pitch,w.heading+pi+startPan+forkPan+.071*doorway,.0019*walking,'YXZ')
     camera.updateMatrixWorld()
     const metro=r.metro,subway=metro&&s<m.outside-1.7
+    // The transfer tunnel extends past the area of the outdoor shadow map.
+    // Keep direct sunlight out, then let daylight in as the stairs surface.
+    sun.intensity=metro?3.34*smooth((s-m.exitL1)/(m.exitL2-m.exitL1)):3.34
     reflected.value=env[subway?3:s>m.ring?2:+(metro||s>m.left)]
     if(mirror)mirror.visible=s>m.doorTurn-3.75&&s<m.lower4+.5
     const visible={

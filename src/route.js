@@ -1,4 +1,4 @@
-import {metroNodes,metroSections,metroManeuvers} from './metro-route.js'
+import {metroNodes,metroSections,metroManeuvers,stationPoint,metropia} from './metro-route.js'
 // Local metres. +X points towards Omotesando, +Z towards Shibuya.
 // Turning radii keep the camera inside the landings. Stairs are physical steps
 // in the scene, with a continuous eye-height profile for comfortable movement.
@@ -55,7 +55,11 @@ function itinerary(n) {
     ['down4',51.6,126.35,base/2,.73],['lower4',48.3,126.35,base,.71],
     ['campus',46.35,126.35,base,.82,.92],['landingHall',46.35,128.14,base,.83,.46],
     ['glass',46.015,131.65,base,.301,.71],['light',46.008,132.6,base,.481],
-    ['desk',46.008,134.06,base,.545]
+    ['desk',46.095,133.041,base,.504,.25],['sign',46.385,134.32,base,.449,.686],
+    ['commons',46.46,137.48,base,.719,.88],['partition',46.46,141.623,base,.322],
+    ['classroom',46.46,142.832,base,.612],['aisle',46.46,144.004,base,.604],
+    ['front',46.46,144.919,base,.522],['approachDesk',46.46,145.827,base,.361],
+    ['lectern',46.46,146.372,base,.244]
   ]
 }
 function between(a,b,t) {
@@ -126,7 +130,11 @@ function track(n){
     ['lower2','インターホン','011 で呼び出し'],
     ['lounge','館内の廊下','左手の扉へ'],
     ['pantry','金縁の鏡の階段','地下の校舎へ'],
-    ['campus','G’s 東京校','木の板の前で左へ']
+    ['campus','G’s 東京校の入口','木の板の前で左へ'],
+    ['desk','受付','本棚の先の青いサインへ'],
+    ['commons','ラウンジ','正面の教室へ'],
+    ['classroom','教室','奥で光る講師卓へ'],
+    ['lectern','講師卓','G’s ACADEMY TOKYO']
   ].map(([id,title,detail],i)=>({id,title,detail,i,s:mark[id]}))
   const maneuvers = [
     ...(metro?metroManeuvers(n):[
@@ -163,7 +171,11 @@ function track(n){
     ['down4','lower4','down','階段を下りる','正面に木の「G’s CREDO」が見えます'],
     ['lower4','landingHall','left','木の板の前で左へ','ガラス扉の奥に青いサインがあります'],
     ['landingHall','glass','ahead','ガラス扉から校舎へ','入ってすぐ左手が受付です'],
-    ['glass','desk','left','左手の受付へ','本が並ぶカウンターが目印です']
+    ['glass','desk','ahead','左に見えるのが受付です','本棚の横をそのまま進みます'],
+    ['desk','commons','ahead','青いサインの下を通る','右手にラウンジが見えてきます'],
+    ['commons','partition','ahead','正面の教室へ','木の引き戸の間を進みます'],
+    ['partition','front','ahead','教室の中央を直進','奥で光る青白い文字が目印です'],
+    ['front','lectern','ahead','正面の講師卓へ','木の机の前まで進みます']
   ].map(([id,to,icon,title,detail])=>({id,s:mark[id],end:mark[to],icon,title,detail}))
   return {n,metro,crossings:metro?[]:crosses,nodes,points,mark,sections,maneuvers,at,nearest,length,stairs}
 }
@@ -182,11 +194,20 @@ export function look(r,s) {
   // Lift the gaze briefly to the dark tower over the pale gate.
   if(!r.metro)pitch+=.325*smooth((s-m.corner+1.13)/4.1)*(1-smooth((s-m.road2-4.8)/9.7))
   if(r.metro){
-    const shop=smooth((s-m.coffee+5.71)/4.1)*(1-smooth((s-m.coffee-.65)/3.78))
-    az+=angle(Math.atan2(21.7-a.x,79.91-a.z)-az)*shop
-    pitch=mix(pitch,.057,shop)
-    const window=smooth((s-m.store-.12)/5.45)*(1-smooth((s-m.window-.6)/5.25))
-    az-=.526*window
+    // From the gates the kiosk is straight ahead. Pass its left corner
+    // before looking across the clear seating window on the right.
+    const shop=smooth((s-m.beyond)/4.9)*(1-smooth((s-m.coffee)/3.33))
+    const [kx,kz]=stationPoint(metropia.front,79.677)
+    az+=angle(Math.atan2(kx-a.x,kz-a.z)-az)*shop
+    pitch=mix(pitch,.028,shop)
+    const corner=smooth((s-m.around-.09)/4.15)*(1-smooth((s-m.roundel+1.87)/2.24))
+    az-=corner*.49
+    const window=smooth((s-m.roundel+.83)/5.09)*(1-smooth((s-m.window-1.32)/3.86))
+    const [cx,cz]=stationPoint(14.295,81.704)
+    const pos=r.at(s)
+    const glance=Math.max(-1.242,Math.atan2(cx-pos.x,cz-pos.z))
+    az+=angle(glance-az)*window
+    pitch=mix(pitch,-.13,window)
     // Follow the letters along the low illuminated wall before the gate.
     const wall=smooth((s-m.outside+.33)/3.57)*(1-smooth((s-m.safe2+1.71)/2.72))
     az+=angle(Math.atan2(47.15-a.x,99.76-a.z)-az)*wall
@@ -203,11 +224,24 @@ export function look(r,s) {
     az+=angle(-Math.PI/2-az)*plaque
     pitch=mix(pitch,-.088,plaque)
   }
+  const threshold=smooth((s-m.campus+.018)/1.346)*(1-smooth((s-m.landingHall+.082)/1.815))
+  pitch=mix(pitch,-.292,threshold)
   if(s>m.landingHall)pitch=mix(pitch,-.025,smooth((s-m.landingHall)/1.74))
-  if(s>m.glass+.4){
-    const counter=smooth((s-m.glass-.4)/(m.desk-m.glass-.461))
-    az=mix(az,1.36,counter)
-    pitch=mix(pitch,-.269,counter)
+  if(s>m.glass-.45){
+    const at=r.at(s)
+    const counter=smooth((s-m.glass+.38)/1.712)*(1-smooth((s-m.desk)/1.211))
+    az+=angle(Math.atan2(47.73-at.x,133.945-at.z)-az)*counter
+    pitch=mix(pitch,-.262,counter)
+    const sign=smooth((s-m.desk-.134)/1.185)*(1-smooth((s-m.sign-.397)/1.415))
+    az+=angle(Math.atan2(46.46-at.x,Math.max(.8,136.66-at.z))-az)*sign
+    pitch=mix(pitch,.156,sign)
+    const lounge=smooth((s-m.commons+1.47)/2.14)*(1-smooth((s-m.commons-.78)/2.65))
+    az-=.264*lounge
+    pitch-=.146*lounge
+    // Hold the centre line from the doorway. Tilt towards the lettering
+    // gradually, without pivoting as the walking speed drops to zero.
+    pitch=mix(pitch,-.134,smooth((s-m.partition+1.13)/2.82))
+    pitch=mix(pitch,-.434,smooth((s-m.aisle+.69)/(m.lectern-m.aisle+.69)))
   }
   return {az,pitch,onStairs}
 }

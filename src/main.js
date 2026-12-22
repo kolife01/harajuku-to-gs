@@ -10,7 +10,7 @@ import {makePlatforms} from './rail/platform.js'
 import {makeWalkers} from './life/walkers.js'
 import {makeTraffic} from './life/traffic.js'
 import {makeGuide} from './guide.js'
-import {Walk} from './walk.js'
+import {Walk,shopViews} from './walk.js'
 import {userInterface} from './ui.js'
 import {controls} from './input.js'
 import {fallback} from './fallback.js'
@@ -26,6 +26,11 @@ const origin=from==='chiyoda'||from==='metro'?3:from==='fukutoshin'?4:params.get
 const w=new Walk(origin)
 const at=params.get('at')
 if(at&&Object.hasOwn(w.r.mark,at))w.goto(origin,at==='campus'?w.r.mark.campus-.81:w.r.mark[at])
+const shop=shopViews.findIndex(v=>v.id===params.get('shop'))
+if(shop>=0&&w.r.metro){
+  if(!w.nearCafe)w.goto(origin,w.r.mark.coffee)
+  w.inspect(shop)
+}
 let ended=false,sessionAudio=null
 function fail(reason){
   if(ended)return

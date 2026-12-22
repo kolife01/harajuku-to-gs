@@ -1,8 +1,9 @@
 import {Reflector} from 'three/addons/objects/Reflector.js'
-import {T,zones,group,put,box,steel,metal,wood,glass,gold,marble,dark,stone,pole,rail,span,ball,face,flat,art,label,lit,warm,tube,rect,type,ao,glow,rnd,pick,half,pi,tau,sides,white,spot,crop} from './world.js'
-import {base as B,street as Y,clamp} from './route.js'
+import {T,zones,group,box,steel,metal,wood,glass,gold,marble,pole,rail,face,flat,art,label,lit,warm,rect,type,ao,glow,half,pi,sides,spot,crop} from './world.js'
+import {base as B,street as Y} from './route.js'
 import {emergency} from './signs.js'
 import {junction} from './olympia.js'
+import {ficus,fern} from './plants.js'
 import {makeStudio} from './studio.js'
 import {flight} from './steps.js'
 const limestone=0xe5d8c6,frame=0x958c79,cream=0xe4ded3,ink=0x20211f,oak=0xae845c
@@ -11,16 +12,8 @@ function floor(g,x,y,z,w,d,tint=0xd9c7ad,mat=marble){
   box(g,mat,x,y-.089,z,w,.178,d,0,0,0,tint)
 }
 function plant(g,x,y,z,size){
-  const pot=new T.CylinderGeometry(.168,.118,.272,22)
-  put(pot,pick([0x463d34,0x997961,0x554d44]),x,y+size*.136,z,size,size,size,0,0,0,g)
-  pole(g,0x27251d,x,y+.27*size,z,.162*size,.02)
-  ao(g,x,y,z,size*.79,size*.8)
-  for(let i=0;i<25;i++){
-    const a=i*2.41,len=size*rnd(.215,.809),r=rnd(.057,.356)*size,xx=x+r*Math.sin(a),zz=z+r*Math.cos(a)
-    const col=pick([0x326044,0x335333,0x27482a,0x536738,0x597542,0x39542d])
-    rail(g,0x39442b,[x,y+.244*size,z],[xx,y+len+.225*size,zz],.004)
-    ball(g,col,xx,y+len+.25*size,zz,.061*size,len*.363,.014*size,a,rnd(.04,1.025))
-  }
+  if(size>1.572)ficus(group(g,0,y,0),x,z,size*.582)
+  else fern(g,x,y,z,size)
 }
 const glowLogo=junction(true)
 function vestibule(g){
@@ -101,8 +94,8 @@ function switchback(g,last,mirror){
   const cap=last?gold:metal
   box(g,cap,x+1.65,y+1.015,z+d/2,3.338,.066,d-w+.067)
   pole(g,cap,x+.137,y+1.925,z+d/2,.137,2.033)
-  for(const zz of [z-.933,z+d+.916]){
-    rail(g,cap,[t,mid+.917,zz],[t+2.281,mid+.917,zz],.037)
+  for(const zz of [z-w*.5+.13,z+d+w*.5-.13]){
+    rail(g,cap,[t,mid+.91,zz],[t+2.281,mid+.91,zz],.037)
     for(let j=0;j<3;j++)pole(g,cap,t+.19+.968*j,mid+.444,zz,.018,.932)
   }
   box(g,0x877960,edge-.15,mid+.12,z+d/2,.067,.24,d+w+.365)
@@ -124,7 +117,7 @@ function switchback(g,last,mirror){
       box(g,0xc3a57f,edge-.264,my+s*1.553,mz,.041,.033,2.842)
     }
     if(mirror){
-      const panel=new Reflector(new T.PlaneGeometry(2.651,2.986),{textureWidth:448,textureHeight:512,clipBias:.0004,multisample:0,color:0xafa99c})
+      const panel=new Reflector(new T.PlaneGeometry(2.651,2.986),{textureWidth:1440,textureHeight:976,clipBias:.0004,multisample:2,color:0xafa99c})
       panel.rotation.y=-half;panel.position.set(edge-.145,my,mz)
       panel.name='Landing mirror'
       g.add(panel)
@@ -286,17 +279,6 @@ function pantry(g){
   face(g,label('←　011',null,'#292825',3.2,.61),46.674,1.522,122.154,.85,.229,-half)
   return state=>{d.rotation.y=-half*state.pantry}
 }
-const neon=(t,w=5.8)=>{
-  const m=art(1280,Math.round(1280/w),(c,w,h)=>{
-    c.fillStyle='#ddf6ff';c.textBaseline='middle';c.textAlign='center'
-    c.shadowBlur=h*.061;c.shadowColor='#46d1ff'
-    c.font='bold '+Math.round(h*.79)+'px Georgia,serif'
-    c.fillText(t,w/2,h*.52,w*.981)
-  })
-  m.color.setRGB(1.64,3.513,4.861)
-  return m
-}
-const brand=neon('G’s ACADEMY',7.34),tokyo=neon('TOKYO',4)
 export function makeCampus(mirrors){
   const g=zones.hall,h=zones.base
   vestibule(g);switchback(g,false,false)
@@ -304,6 +286,6 @@ export function makeCampus(mirrors){
   passage(g)
   const door=pantry(h)
   switchback(h,true,mirrors)
-  makeStudio(zones.school,plant,brand,tokyo)
+  makeStudio(zones.school,plant)
   return state=>{entry(state);door(state)}
 }

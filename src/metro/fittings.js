@@ -1,4 +1,4 @@
-import {T,group,box,steel,metal,tube,lamp,pole,art,rect,type,label,face,lit,glow,ao,flat,pi,half,rng,rail,span,glass,sides,stone,white,crop} from '../world.js'
+import {T,group,put,box,steel,metal,tube,lamp,pole,art,rect,type,label,face,lit,glow,ao,flat,pi,half,rng,rail,span,glass,sides,stone,white,crop} from '../world.js'
 import {finish} from '../surface.js'
 export const tile=finish('tile'),wall=finish('panels'),slats=finish('ceil'),ribs=finish('rib')
 export const blue='#123267',yellow='#ffcc29',ink='#201b14',cLine='#00ad84',fLine='#a56536'
@@ -220,9 +220,13 @@ export function tunnel(g,rows,ry,width,opt={}){
     const slope=-Math.atan2(h,d),length=Math.hypot(h,d)
     const cy=y+h*.5,cz=z+d*.5
     box(e,slats,shift,cy+head+.091,cz,width+.108,.188,length+.334,0,slope,0,0xe5dfd2)
+    // Keep the wall ends plumb at the bottom landing. Rotating a whole slab
+    // here produces a triangular protrusion in the connecting hall.
+    const sidePanel=new T.BoxGeometry(.173,head+.49,d+.006)
+    sidePanel.applyMatrix4(new T.Matrix4().makeShear(0,0,0,0,0,h/d))
     for(const s of sides){
       const u=shift+s*(width/2+.068)
-      box(e,material,u,cy+1.62,cz,.173,4.8,length+.842,0,slope,0,color)
+      put(sidePanel,material,u,cy+head*.5,cz,1,1,1,0,0,0,e,color)
       const p=u-s*.224
       span(e,0x6f6e6a,[p,y+head-.253,z],[p,y+h+head-.253,z+d],.149,.088)
       span(e,lamp,[p,y+head-.301,z],[p,y+h+head-.301,z+d],.09,.05)

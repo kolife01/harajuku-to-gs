@@ -1,11 +1,14 @@
 // Runs inside the local QA browser. The GPU view and path are exactly the same
 // as in the interactive edition. The 2D pass only adds wayfinding captions.
-export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2}){
+export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2,scale=1}){
   const {w,ui}=window.qa
   const scene=document.querySelector('#scene')
   const film=document.createElement('canvas')
   film.width=width;film.height=height
   const c=film.getContext('2d',{alpha:false})
+  c.imageSmoothingEnabled=true
+  c.imageSmoothingQuality='high'
+  qa.render.resize(scale)
   const px=width/1920
   let wall=0,linger=0,frame=0
   w.time=0;w.goto(n,0)
@@ -24,8 +27,12 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2}){
     const stairs=r.stairs.some(([a,b])=>s>a-.8&&s<b+.4)
     let target=stairs?1.66:2.26
     if(s<m.lead+1||s>=m.ring||s>m.gateTurn-2&&s<m.ticket+1)target=1.52
+    if(n===4&&((s>m.link&&s<m.elevator-5.2)||(s>m.along+1&&s<m.escalator-7.1)))target=2.89
+    if(r.metro&&s>m.ticket-2.1&&s<m.exitTurn)target=1.28
+    if(r.metro&&s>m.exitL2-2.1&&s<m.ring)target=1.39
     if(s>=m.doorTurn-4&&s<m.down3+.5)target=1.19
-    if(s>m.campus-1&&s<m.campus+1.2||s>m.light+2.5)target=1.25
+    if((s>m.campus-1&&s<m.campus+1.2)||s>m.light+.26)target=1.18
+    if(s>m.classroom)target=1.045
     target=Math.max(1.031,target/(1+corner*.93))
     if(w.stopped)target=1.35
     if(w.onCall)target=1
@@ -33,6 +40,10 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2}){
     w.step(real*rate)
   }
   const ink='#102226',yellow='#ffda34',pale='#f3f7f4',green='#97d752'
+  const metro=n>=3
+  const code=metro?(n===3?'C':'F'):'JY'
+  const line=metro?(n===3?'千代田線':'副都心線')+'　1番出口':'山手線 '+(n===1?'内回り':'外回り')+'　'+n+'番線'
+  const color=metro?(n===3?'#009b7a':'#a86e44'):green
   function rect(x,y,a,b,r,col){
     c.fillStyle=col;c.beginPath();c.roundRect(x,y,a,b,r);c.fill()
   }
@@ -51,14 +62,14 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2}){
     c.scale(px,px)
     const {cue,section,r,s}=w
     // Route number and current landmark remain in the same places.
-    rect(54,48,64,64,16,green);rect(59,53,54,54,11,pale)
-    text('JY',86,67,20,ink,800,'center');text('19',86,92,28,ink,800,'center')
+    rect(54,48,64,64,metro?32:16,color);rect(59,53,54,54,metro?27:11,pale)
+    text(code,86,68,20,ink,800,'center');text(metro?(n===3?'03':'15'):'19',86,92,26,ink,800,'center')
     c.shadowBlur=14;c.shadowColor='#0e202cdc';c.shadowOffsetY=3
-    text('原宿駅  →  G’s 東京校',139,81,40,'#ffffff',700)
+    text((metro?'明治神宮前駅':'原宿駅')+'  →  G’s 東京校',139,81,40,'#ffffff',700)
     c.shadowBlur=0;c.shadowOffsetY=0;c.shadowColor='transparent'
     rect(53,132,283,45,26,'#122228e2')
-    rect(77,149,13,13,7,green)
-    text('山手線 '+(n===1?'内回り':'外回り')+'　'+n+'番線',102,155,22,pale,600)
+    rect(77,149,13,13,7,color)
+    text(line,102,155,22,pale,600)
     const stage=section.title
     c.font='600 26px "Hiragino Sans",sans-serif'
     const len=c.measureText(stage).width+122
@@ -108,7 +119,7 @@ export function prepareFilm({fps=30,n=1,width=1920,height=1080,samples=2}){
     c.globalAlpha=1
     overlay()
     return {
-      data:film.toDataURL('image/jpeg',.938).slice(23),
+      data:film.toDataURL('image/jpeg',samples>1?.968:.941).slice(23),
       state:{frame:frame++,s:w.s,sim:w.time,d:w.distance,call:w.callTime,stopped:w.stopped,at:w.section.id,cue:w.cue.title,done:w.arrived},
       end:linger>=3.55
     }

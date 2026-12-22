@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#132023">
-  <meta name="description" content="JR原宿駅と明治神宮前〈原宿〉駅から G’s 東京校へ。山手線・千代田線・副都心線のホームから受付まで、目印を見ながら歩ける3D道案内。">
+  <meta name="description" content="JR原宿駅と明治神宮前〈原宿〉駅から G’s 東京校へ。山手線・千代田線・副都心線のホームから教室の講師卓まで、目印を見ながら歩ける3D道案内。">
   <title>原宿駅・明治神宮前駅から G’s 東京校へ｜3D道案内</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23142124'/%3E%3Cpath fill='%232be8b3' d='M10 30L32 11L54 30V48L32 29L10 48Z'/%3E%3C/svg%3E">
-  <link rel="canonical" href="https://kolife-harajuku.pages.dev/">
+  <link rel="canonical" href="https://gs-harajuku-route.pages.dev/">
   <meta property="og:title" content="原宿駅・明治神宮前駅から G’s 東京校へ">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ja_JP">
-  <meta property="og:url" content="https://kolife-harajuku.pages.dev/">
-  <meta property="og:description" content="ホームから受付までを3Dで歩こう。JR原宿駅の東口、または明治神宮前駅の1番出口から。">
-  <meta property="og:image" content="https://kolife-harajuku.pages.dev/og.jpg">
+  <meta property="og:url" content="https://gs-harajuku-route.pages.dev/">
+  <meta property="og:description" content="ホームから教室の講師卓までを3Dで歩こう。JR原宿駅の東口、または明治神宮前駅の1番出口から。">
+  <meta property="og:image" content="https://gs-harajuku-route.pages.dev/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="原宿駅・明治神宮前駅から G’s 東京校までの3D道案内">
@@ -32,6 +32,7 @@
         <i class="lineDot"></i><span id="track">山手線 内回り　1番線</span><i data-icon="downSmall"></i>
       </button>
       <button id="swap">明治神宮前駅から</button></div>
+      <button id="checkCafe" hidden><i data-icon="pin"></i>スタバの両側を見る</button>
     </header>
     <nav aria-label="表示と操作">
       <button class="tool wide" id="route" aria-haspopup="dialog" title="ルートを選ぶ" aria-label="ルートを選ぶ"><i data-icon="route"></i><span>ルート</span></button>
@@ -63,7 +64,7 @@
         <button id="play" title="自動案内の開始・一時停止（スペース）"><i data-icon="play"></i><span>自動案内</span></button>
         <button id="speed" aria-label="自動案内の速度を切り替え" title="自動案内の速度を切り替え">1×</button>
       </div>
-      <div class="progress" role="progressbar" aria-label="受付までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress" role="progressbar" aria-label="講師卓までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div id="completion"></div><div id="markers"></div>
       </div>
     </section>
@@ -73,7 +74,7 @@
     </div>
     <button id="explore" hidden><i data-icon="pin"></i>校舎内を見学</button>
     <section id="visit" hidden aria-label="校舎を見学">
-      <div class="visitHead"><span><b id="viewName"></b>　ドラッグで見回す</span><button id="backToWalk">受付に戻る <i data-icon="close"></i></button></div>
+      <div class="visitHead"><span><b id="viewName"></b><span class="visitTip">　ドラッグで見回す</span></span><button id="backToWalk"><span id="backLabel">講師卓に戻る</span><i data-icon="close"></i></button></div>
       <div id="views"></div>
     </section>
     <div id="toast" hidden role="status"></div>
@@ -102,7 +103,7 @@
   <dialog id="settings" aria-labelledby="helpHeading">
     <div class="sheetHead"><h2 id="helpHeading">操作方法と設定</h2><button class="close" aria-label="閉じる"><i data-icon="close"></i></button></div>
     <div class="scroll">
-      <div class="helpLead"><b>G’s 東京校までの歩き方</b><p>「ルート」で出発駅と路線を選び、「自動案内」を押すと受付まで進みます。自分で歩くときも、前に進み続けると曲がり角で向きが変わります。インターホンでは 011 を入力してください。</p></div>
+      <div class="helpLead"><b>G’s 東京校までの歩き方</b><p>「ルート」で出発駅と路線を選び、「自動案内」を押すと受付を通り、教室の講師卓まで進みます。自分で歩くときも、前に進み続けると曲がり角で向きが変わります。インターホンでは 011 を入力してください。</p></div>
       <dl>
         <div><dt>歩く</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> または左スティック</dd></div>
         <div><dt>見回す</dt><dd>ドラッグ・スワイプ</dd></div>
@@ -123,6 +124,7 @@
       <button class="hideGuide" id="visitNow"><i data-icon="pin"></i> 校舎内を見学する</button>
       <button class="hideGuide" id="hideGuide"><i data-icon="hide"></i> 案内表示を隠す</button>
       <div class="fine">
+        <p><a href="https://gs-harajuku-route.pages.dev/walk.mp4" target="_blank" rel="noreferrer">40秒のダイジェスト ↗</a>　 <a href="https://gs-harajuku-route.pages.dev/making" target="_blank" rel="noreferrer">この3D案内の作り方 ↗</a></p>
         <p>原宿駅は表参道改札・東口、明治神宮前駅は代々木公園方面改札・1番出口を通ります。階段を含む練習用の3Dモデルです。現地では実際の標識と信号に従ってください。駅や建物の設備には接続しません。</p>
         <p>G’s 東京校　東京都渋谷区神宮前6-35-3<br>JUNCTION harajuku 011</p>
         <div><a href="https://www.jreast.co.jp/estation/stations/1256.html" target="_blank" rel="noreferrer">JR東日本の構内図 ↗</a><a href="https://www.tokyometro.jp/station/meiji-jingumae/yardmap/index_print.html" target="_blank" rel="noreferrer">東京メトロの構内図 ↗</a><a href="https://g-s.dev/contents/access_tokyo/" target="_blank" rel="noreferrer">G’s のアクセス案内 ↗</a></div>

@@ -39,7 +39,8 @@ export async function soundtrack(path,frames,fps,r){
     const f=frames[j],g=frames[j+1]||f
     for(let i=start;i<end&&i<samples;i++){
       const k=(i-start)/(end-start),t=i/rate,s=mix(f.s,g.s,k)
-      const station=clamp((m.upper+3-s)/12),indoors=clamp((s-m.ring+2)/5)
+      const station=r.metro?.54*clamp((m.exitL2-s)/11)+.46*clamp((m.upper+3-s)/12):clamp((m.upper+3-s)/12)
+      const indoors=clamp((s-m.ring+2)/5)
       const road=clamp((s-m.east+6)/8)*(1-indoors)
       const moving=.57+.43*Math.sin(1.73*t+.168*Math.sin(t))
       const swell=.6+.4*Math.sin(.628*t)
@@ -54,6 +55,14 @@ export async function soundtrack(path,frames,fps,r){
       const pass=.51*air*(1+road*moving)
       left[i]=rumble+air*l1+pass*(h1-l1)
       right[i]=rumble+air*l2+pass*(h2-l2)
+    }
+  }
+  if(r.metro){
+    // A short cup-and-saucer clink as we pass the window to our right.
+    const near=frames.findIndex(f=>f.s>=m.window)/fps
+    for(const [off,pitch] of [[-.61,1318],[.28,1559],[.347,1446]]){
+      chime(near+off,pitch,.329,.027,.61)
+      chime(near+off,pitch*1.764,.176,.014,.53)
     }
   }
   let last=0,foot=1,tone=-1,called=false,door=false,done=false,cross=0

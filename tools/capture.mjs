@@ -9,13 +9,14 @@ import {prepareFilm} from './film-frame.mjs'
 import {soundtrack} from './foley.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
-const fps=30,width=1920,height=1080
 const draft=process.argv.includes('--draft')
+const fps=30,width=draft?960:1920,height=draft?540:1080
+const high=process.argv.includes('--supersample')&&!draft
 const reuse=process.argv.includes('--audio')
-const n=process.argv.includes('--second')?2:1
+const n=process.argv.includes('--chiyoda')?3:process.argv.includes('--fukutoshin')?4:process.argv.includes('--second')?2:1
 const stem='build/guide-'+n
-const title='原宿駅 '+n+'番線から G’s 東京校まで'
-const name='Harajuku-to-Gs'+(n===2?'-2':'')
+const title=(n>2?'明治神宮前〈原宿〉駅 '+(n===3?'千代田線':'副都心線')+' 1番出口':'原宿駅 '+n+'番線')+'から G’s 東京校の講師卓まで'
+const name=['Harajuku-to-Gs','Harajuku-to-Gs-2','Meijijingumae-Chiyoda-to-Gs','Meijijingumae-Fukutoshin-to-Gs'][n-1]
 const out=preview+'/'+name+'.mp4'
 await fs.mkdir('build/film',{recursive:true})
 await fs.mkdir(preview,{recursive:true})
@@ -34,11 +35,11 @@ if(!reuse){
     p.on('pageerror',e=>console.error(e))
     await p.goto('http://127.0.0.1:5329/?qa')
     await p.waitForFunction(()=>!!window.qa,null,{timeout:45000})
-    await p.evaluate(prepareFilm,{fps,n,width,height,samples:process.argv.includes('--supersample')?2:1})
-    if(!draft)video=ff(['-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:v','libx264','-threads','6','-preset','medium','-crf','20','-maxrate','6800k','-bufsize','12M','-g','60','-pix_fmt','yuv420p','-an',stem+'-image.mp4'])
+    await p.evaluate(prepareFilm,{fps,n,width,height,samples:high?2:1,scale:high?1.33334:1})
+    if(!draft)video=ff(['-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:v','libx264','-threads','6','-preset','medium','-crf',high?'17':'19','-maxrate',high?'12500k':'8200k','-bufsize','24M','-g','60','-pix_fmt','yuv420p','-an',stem+'-image.mp4'])
     let count=0
     const begin=Date.now()
-    while(count<fps*152){
+    while(count<fps*300){
       const frame=await p.evaluate(jump=>window.movieFrame(jump),draft&&count?3:0)
       const data=Buffer.from(frame.data,'base64')
       const s=frame.state

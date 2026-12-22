@@ -3,15 +3,22 @@ import {routes, angle, clamp, smooth, look, sectionAt, cueAt, crossingCycle, gre
 export const followAngle=1.36
 export const views=[
   {label:'入口',x:46.14,z:130.67,yaw:.021,pitch:-.077},
-  {label:'受付',x:46.018,z:132.471,yaw:1.095,pitch:-.251},
-  {label:'サイン',x:46.382,z:133.757,yaw:-.026,pitch:-.036},
+  {label:'受付',x:46.065,z:132.762,yaw:.993,pitch:-.248},
+  {label:'サイン',x:46.394,z:133.996,yaw:.025,pitch:.092},
   {label:'ラウンジ',x:46.241,z:136.851,yaw:-.99,pitch:-.233},
-  {label:'教室',x:46.493,z:142.287,yaw:1.007,pitch:-.211},
-  {label:'演台',x:49.894,z:145.517,yaw:.957,pitch:-.176}
+  {label:'教室',x:46.46,z:142.371,yaw:0,pitch:-.122},
+  {label:'講師卓',x:45.817,z:146.401,yaw:.314,pitch:-.348}
+]
+// Sight lines into the same island from the three public passages. These are
+// optional inspection points, not a detour in the route to Exit 1.
+export const shopViews=[
+  {id:'front',label:'改札正面',name:'ドーナツ店の奥がスタバ',x:18.342,z:86.65,yaw:.003,pitch:-.048},
+  {id:'window',label:'左・1番出口側',name:'ガラス越しの客席',x:26.081,z:95.93,yaw:-1.069,pitch:-.092},
+  {id:'entry',label:'右・スタバ入口',name:'JR原宿駅側の入口',x:10.865,z:95.82,yaw:1.171,pitch:-.041}
 ]
 const zeroInput = {forward:0,side:0}
 const stopCue={icon:'wait',title:'青信号を待ちます',detail:'現地では実際の信号と周囲を確認してください'}
-const arrivedCue={icon:'arrived',title:'G’s 東京校に到着',detail:'神宮前6-35-3　JUNCTION harajuku 011'}
+const arrivedCue={icon:'arrived',title:'講師卓に到着',detail:'G’s ACADEMY TOKYO'}
 export class Walk {
   constructor(n=1) {
     this.time=0
@@ -35,6 +42,7 @@ export class Walk {
   }
   goto(n,s,play=false) {
     this.tour=-1
+    this.preview=null
     this.r=routes[n-1]
     this.version=(this.version||0)+1
     this.s=clamp(s,0,this.r.length)
@@ -62,7 +70,7 @@ export class Walk {
     this.signalTime=-next
     this.callTime=-1
     this.admitted=this.s>this.r.mark.call+.001
-    this.arrived=this.s>=this.r.length-.1
+    this.arrived=this.s>=this.r.length-.001
     this.distance=0
     this.stride=0
     this.velocity=0
@@ -71,11 +79,34 @@ export class Walk {
     this.door=this.admitted?1:0
     this.doorFocus=this.s>m.doorTurn-.62?2:0
     this.coffeeTime=this.r.metro&&this.s<=m.coffee?0:1.72
+    this.signTime=this.s>m.sign?1.38:0
     this.plaqueTime=this.s>m.campus-.81?1.84:0
     this.pantry=this.s>m.doorTurn+.037?1:0
     this.limit(this.s)
   }
+  get nearCafe(){
+    const m=this.r.mark
+    return this.r.metro&&this.s>=m.ticket-.46&&this.s<m.exitTurn-1
+  }
+  inspect(i){
+    const v=shopViews[i]
+    if(!this.nearCafe||!v)return
+    if(!this.preview){
+      const {x,z,heading,pitch,stride,freeLook,auto}=this
+      this.preview={x,z,heading,pitch,stride,freeLook,auto}
+    }
+    this.auto=false
+    this.tour=i
+    this.x=v.x;this.z=v.z;this.heading=v.yaw;this.pitch=v.pitch
+    this.freeLook=0;this.stride=0
+  }
   visit(i){
+    if(this.preview){
+      if(i>=0){this.inspect(i);return}
+      Object.assign(this,this.preview)
+      this.preview=null;this.tour=-1
+      return
+    }
     if(!this.arrived)this.goto(this.r.n,this.r.length)
     this.tour=i
     const v=views[i]
@@ -143,11 +174,14 @@ export class Walk {
       const p=this.r.nearest(x,z,this.s,2.15)
       if(!p||p.offset>p.w||Math.abs(p.s-this.limit(p.s))>.001)return false
       // Keep the player inside the gate, glass door, and pantry door apertures.
-      if(Math.abs(p.s-m.ticket)<1.12&&Math.abs(z-this.r.at(m.ticket).z)>.269)return false
+      if(Math.abs(p.s-m.ticket)<1.12&&Math.abs(this.r.metro?x-this.r.at(m.ticket).x:z-this.r.at(m.ticket).z)>.269)return false
       if(Math.abs(p.s-m.entry)<.36&&Math.abs(z-106.65)>.413)return false
       if(Math.abs(p.s-m.glass)<.75&&(x>46.375||x<45.64))return false
       if(Math.abs(p.s-m.pantry)<.41&&Math.abs(z-123.45)>.36)return false
       if(p.s>m.ring-.56&&p.s<m.ring+.54&&Math.abs(x-50.5)>.584)return false
+      if(p.s>m.sign-.83&&p.s<m.commons-.52&&x<46.122)return false
+      if(p.s>m.partition-.62&&p.s<m.partition+.62&&Math.abs(x-46.46)>.396)return false
+      if(this.r.metro&&p.s>m.coffee&&p.s<m.store&&x<22.58&&z>84.997&&z<86.97)return false
       if(!this.r.metro&&p.s<m.stairs && x-(this.r.n===1?0:-10.5)<.43 && z<-6.6)return false
       if(!this.r.metro&&p.s>m.upper&&p.s<m.hall&&x< -10.74&&z>17.32)return false
       if(!this.r.metro&&p.s>=m.hall&&p.s<m.bend&&x> -3.09)return false
@@ -232,8 +266,17 @@ export class Walk {
       }else{
         this.returning=false
         const turn=Math.abs(angle(look(r,this.s+1.08).az-relock.az))
-        const walking=this.s<m.ring?2.24:1.69
-        const target=relock.onStairs?1.38:Math.max(1.01,walking/(1+turn*1.13))
+        const byShop=r.metro&&this.s>=m.coffee&&this.s<=m.exit1
+        const lookingIn=byShop&&this.s>=m.window-1.21&&this.s<m.window+1.44
+        const walking=lookingIn?1.043:byShop?1.66:this.s<m.ring?2.24:this.s<m.glass?1.69:1.236
+        let target=relock.onStairs?1.38:Math.max(.84,walking/(1+turn*1.13))
+        // Ease into the main points of interest so a stop never interrupts a full stride.
+        for(const mark of [this.coffeeTime<1.72&&m.coffee,this.doorFocus<2&&m.doorTurn-.62,this.plaqueTime<1.84&&m.campus-.81,this.signTime<1.38&&m.sign]){
+          if(mark&&mark>=this.s)target*=.33+.67*smooth((mark-this.s)/.94)
+        }
+        if(this.s>m.campus-.74&&this.s<m.landingHall)target*=1-.23*smooth((this.s-m.campus+.74)/.65)*smooth((m.landingHall-this.s)/.63)
+        if(this.s>m.desk-.05&&this.s<m.sign)target*=1-.17*Math.sin(Math.PI*(this.s-m.desk+.05)/(m.sign-m.desk+.05))
+        if(this.s>m.front-1)target*=.22+.78*smooth((r.length-this.s)/1.88)
         this.velocity=mix(this.velocity,target,1-Math.exp(-dt*5))
         // Let the frosted lettering identify the correct door before it swings open.
         const displayAt=m.doorTurn-.62
@@ -250,6 +293,10 @@ export class Walk {
           this.s=m.campus-.81
           this.velocity=0
           this.plaqueTime=Math.min(1.84,this.plaqueTime+dt)
+        }else if(this.signTime<1.38&&this.s+dt*this.velocity>=m.sign&&this.s<=m.sign+.001){
+          this.s=m.sign
+          this.velocity=0
+          this.signTime=Math.min(1.38,this.signTime+dt)
         }else this.s=this.limit(this.s+dt*this.velocity)
         if(this.stopped||this.onCall)this.velocity=0
         if(this.s>=m.call-.001&&this.canCall)this.call()
@@ -277,7 +324,7 @@ export class Walk {
     }else if(input.forward&&!this.freeLook){
       this.pitch=mix(this.pitch,v.pitch,1-Math.exp(-dt*3))
     }
-    if(this.s>=r.length-.1 && !this.arrived && oldS<this.s){
+    if(this.s>=r.length-.008 && !this.arrived && oldS<this.s){
       this.s=r.length
       this.x=r.at(this.s).x;this.z=r.at(this.s).z
       this.arrived=true

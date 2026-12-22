@@ -288,8 +288,10 @@ a{color:#a9e9b1;text-underline-offset:3px}
   #response small{display:none}
   #action{font-size:16px}
   .identity h2,#loading .identity h2{font-size:18px}
-  #manual{bottom:calc(var(--bottom) + 194px)}
-  #hud.playing #manual{bottom:calc(var(--bottom) + 156px)}
+  /* Reserve two lines each for the next turn and the landmark. */
+  #stick,#lookHint{bottom:calc(var(--bottom) + 181px)}
+  #manual{bottom:calc(var(--bottom) + 207px)}
+  #hud.playing #manual,#intercom{bottom:calc(var(--bottom) + 181px)}
 }
 @media(max-height:540px) and (orientation:landscape){
   :root{--left:max(env(safe-area-inset-left) + 9px,14px);--right:max(env(safe-area-inset-right) + 9px,14px);--bottom:max(var(--safe),12px);--top:max(env(safe-area-inset-top),12px)}
@@ -344,6 +346,9 @@ a{color:#a9e9b1;text-underline-offset:3px}
 .reader .story b{font-size:12px;color:var(--green)}
 .reader .story h3{font-size:19px;margin:6px 0}
 .reader .story p{font-size:14px;line-height:1.72;color:#d0dddb}
+.reader .compare{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 24px 7px}
+.reader .compare button{min-height:40px;padding:6px 0;color:#e0e8e7;border-radius:9px;border:1px solid #476365;font-size:13px}
+.reader .compare button[aria-pressed=true]{background:#16453e;border-color:var(--mint);color:var(--mint)}
 .reader .readNav{display:flex;gap:10px;padding:8px 24px 0}
 .reader .readNav button{flex:1;padding:12px;background:#293c40;border-radius:11px;font-weight:650}
 .reader button.backTo3d{font-size:12px;color:#b5ded4}
@@ -353,6 +358,8 @@ a{color:#a9e9b1;text-underline-offset:3px}
   .reader .sheetHead h2{font-size:16px}
   .reader .spread{margin:0 16px}
   .reader .readNav{padding:10px 16px}
+  .reader .compare{margin:0 16px 2px;gap:5px}
+  .reader .compare button{font-size:clamp(10px,3.1vw,13px)}
   .reader .story h3{font-size:17px}
   .reader .story p{font-size:13px}
   .reader .story{min-height:130px}
@@ -455,3 +462,22 @@ header:has(.number.metro) #swap:before{border-radius:3px;border-color:var(--gree
   #words.compact #detail{font-size:10px}
 }
 @media(min-width:651px){.reader .choose{gap:5px}}
+
+#checkCafe{margin-top:10px;min-height:36px;background:#102824eb;color:#ecfff7;backdrop-filter:blur(10px);box-shadow:0 2px 7px #04141336;border:1px solid #defcf966;border-radius:21px;gap:7px;font-weight:650;font-size:13px;padding:0 14px}
+#checkCafe i{color:var(--mint);font-size:16px}
+#checkCafe:hover{background:#21594d}
+/* On touch screens the map sits below the station badge. Keep the button
+   on the opposite edge of the header, outside the tap target of the map. */
+@media (pointer:coarse),(max-width:650px){
+  #checkCafe{display:flex;width:max-content;margin-left:auto}
+}
+@media (min-width:651px) and (pointer:coarse){
+  #checkCafe{font-size:12px}
+}
+#visit.isCafe{width:min(510px,calc(100vw - 28px))}
+@media(max-width:560px),(max-height:505px){
+  #checkCafe{font-size:11px;min-height:31px;gap:5px;padding:0 11px;margin-top:7px}
+  .isCafe .visitTip{display:none}
+  .isCafe #views button{font-size:clamp(10px,3vw,13px)}
+  .isCafe .visitHead b{font-size:13px}
+}

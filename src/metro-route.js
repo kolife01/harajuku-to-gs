@@ -45,18 +45,31 @@ const fNodes=[
   ['escalator',96,77.14,b3,1.25,1.93],['align',88.32,73.08,b3,.87,1.75],...escalator(1),
   ['hall',63.5,79.5,b1,1.52,2.1]
 ]
+// Below ground, author the lines along local X. Both branches run parallel
+// past the small island of shops. Rotate the whole station together so that
+// a left turn at the end of the passage meets the existing Exit 1 stairs.
+export const stationFrame={x:-60.64,z:112.82,yaw:Math.PI/2}
+export function stationPoint(x,z){return [z+stationFrame.x,stationFrame.z-x]}
+export const metropia={front:21.55,back:8.67,left:82.76,right:74.94,division:18.53,window:14.37}
 const concourse=[
   ['gateTurn',57.23,79.5,b1,1.64],['gateLane',44.78,79.5,b1,.44],
   ['ticket',42.5,79.5,b1,.223],['beyond',40.5,79.5,b1,.654],
-  ['concourse',34.33,80.48,b1,1.44,2.63],['coffee',28.65,81.39,b1,1.21,1.5],
-  ['store',24.53,81.39,b1,1.27,1.95],['window',24.53,90.8,b1,1.33],
-  ['exit1',24.53,101.8,b1,1.21],['exitTurn',24.53,107.3,b1,1.34,1.76],
+  ['concourse',35.22,79.5,b1,1.32,1.2],['coffee',31.53,79.59,b1,1.16,1.45],
+  ['fork',29.44,80.88,b1,.99,1.38],['around',27.86,84.55,b1,.86,1.04],
+  ['store',25.58,85.17,b1,1.07,1.1],['roundel',21.67,85.17,b1,1.09],
+  ['window',16.57,85.17,b1,1.15],['exit1',10.9,85.17,b1,1.15],
+  ['exitTurn',5.52,85.17,b1,1.28,1.64]
+]
+const surfaceRoute=[
   ...exitFlights,['elbow',43.45,107.3,.35,1.19,1.45],
   ['east',43.45,105.1,.35,1.17],['outside',43.45,100,surface,1.19],
   ['pavement',43.45,97.18,surface,1.06,1.28],
   ['safe2',46.69,97.18,surface,1.14],['approach',50.5,97.18,surface,.89,1.35]
 ]
-export const metroNodes=n=>[...(n===3?cNodes:fNodes),...concourse]
+export const metroNodes=n=>[
+  ...[...(n===3?cNodes:fNodes),...concourse].map(([id,x,z,...data])=>[id,...stationPoint(x,z),...data]),
+  ...surfaceRoute
+]
 export const metroSections=n=>[
   ...(n===3?[
     ['start','千代田線ホーム','地下3階・2号車付近'],
@@ -72,8 +85,8 @@ export const metroSections=n=>[
     ['escalator','5号車付近の上り口','地下3階 → 地下1階']
   ]),
   ['gateTurn','代々木公園方面改札','出口1〜3の案内を確認'],
-  ['concourse','スターバックス','改札外・地下1階'],
-  ['window','1番出口への通路','突き当たりを左へ'],
+  ['concourse','ドーナツ店前','左の通路が1番出口方面'],
+  ['window','スターバックス横','窓を右に見て突き当たりを左へ'],
   ['exitTurn','1番出口の階段','地下1階 → 地上'],
   ['outside','1番出口の右隣','白いタイル壁を目印に']
 ]
@@ -98,10 +111,11 @@ export const metroManeuvers=n=>[
     ['upper','hall','left','左斜め前へ','右に向きを変えて改札へ進みます']
   ]),
   ['hall','gateTurn','ahead','代々木公園方面改札へ','「出口 1〜3」の案内に沿って進みます'],
-  ['gateTurn','beyond','ahead','改札を出る','正面のスターバックスを探します'],
-  ['beyond','coffee','ahead','緑の丸い看板へ','券売機を左手に見て、1番出口へ進みます'],
-  ['coffee','store','left','スターバックスの手前を左へ','黄色い「出口 1」の表示が目印です'],
-  ['store','exit1','ahead','お店を右手に直進','スターバックスのガラス扉を通り過ぎます'],
+  ['gateTurn','beyond','ahead','改札を出る','正面のドーナツ店が目印です'],
+  ['beyond','coffee','ahead','ドーナツ店の方へ','左隣にスターバックスの丸い看板があります'],
+  ['coffee','store','left','ドーナツ店の左側へ','黄色い「出口 1」の矢印に沿って進みます'],
+  ['store','window','ahead','丸い看板を右手に直進','スターバックスの客席が見えてきます'],
+  ['window','exit1','ahead','窓の横をまっすぐ','ガラス越しの客席を右に見て進みます'],
   ['exit1','exitTurn','left','突き当たりを左へ','1番出口の階段があります'],
   ['exitTurn','exitL1','up','1番出口の階段を上る','最初の踊り場では直進します'],
   ['exitL1','exitL2','up','そのまま次の階段へ','上りきったら左へ曲がります'],

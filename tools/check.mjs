@@ -8,6 +8,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 import {routes} from '../src/route.js'
+import {chapters} from '../src/chapters.js'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const out='build/check'
 await fs.mkdir(out,{recursive:true})
@@ -130,7 +131,7 @@ try{
     await tap(p,'#help');await p.check('#arrows');await p.check('#people')
     await p.selectOption('#quality','detail');await p.keyboard.press('Escape')
     await tap(p,'#route')
-    assert.equal(await p.locator('#stops li').count(),13)
+    assert.equal(await p.locator('#stops li').count(),routes[0].sections.length)
     await shot(p,'map')
     await p.keyboard.press('Escape')
     for(const n of [1,2,3,4]){
@@ -150,7 +151,7 @@ try{
         qa.draw(true)
         return {sec:sections.size,calls,lights,arrived:qa.w.arrived,t:qa.w.time}
       })
-      assert(result.arrived);assert.equal(result.sec,[13,13,14,18][n-1])
+      assert(result.arrived);assert.equal(result.sec,[17,17,18,22][n-1])
       assert.equal(result.calls.length,1);assert.deepEqual(result.lights,n>2?[]:[1,2])
       checkpoint(['complete walk',n,result])
     }
@@ -191,6 +192,28 @@ try{
     assert((await position(p)).s>0)
     await tap(p,'#play')
     checkpoint('mobile route, keypad, arrival and restart')
+    await mark(p,'coffee',3)
+    await tap(p,'#play');await advance(p,.35)
+    const beforeShop=await position(p)
+    await tap(p,'#checkCafe')
+    await tap(p,'#views button:nth-child(2)');await advance(p,.04)
+    assert.match(await p.textContent('#viewName'),/客席/)
+    await tap(p,'#views button:nth-child(3)');await advance(p,.04)
+    assert.match(await p.textContent('#viewName'),/入口/)
+    await shot(p,'phone-entrance')
+    await tap(p,'#backToWalk')
+    assert.deepEqual(await position(p),beforeShop)
+    await advance(p,4)
+    assert((await position(p)).s>beforeShop.s)
+    await mark(p,'classroom',3)
+    await tap(p,'#play');await advance(p,9)
+    assert((await position(p)).arrived)
+    await tap(p,'#explore')
+    await tap(p,'#views button:nth-child(6)');await advance(p,.05)
+    assert.match(await p.textContent('#viewName'),/講師卓/)
+    await tap(p,'#backToWalk');await advance(p,.04)
+    await shot(p,'phone-lectern')
+    checkpoint('mobile cafe viewpoints, guide return, illuminated lectern and classroom visit')
     await mark(p,'doorTurn',2)
     await tap(p,'#help')
     await p.evaluate(()=>{
@@ -217,25 +240,36 @@ try{
       for(const [width,height] of widths){
         await p.setViewportSize({width,height})
         const issues=await p.evaluate(()=>{
-          const {w,ui}=qa,r=w.r
+          const {w,ui}=qa
           const overflow=new Set(),q=s=>document.querySelector(s)
           const rect=s=>q(s).getBoundingClientRect()
           const overlap=(a,b)=>a.width&&b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
-          if(overlap(rect('header'),rect('nav')))overflow.add('heading/nav')
-          for(const id of new Set([...r.maneuvers.map(c=>c.id),'desk'])){
-            w.goto(1,r.mark[id]);ui.update()
-            for(const selector of ['#action','#detail']){
-              const el=q(selector)
-              if(el.clientWidth&&el.scrollWidth>el.clientWidth+1)overflow.add(id+' '+selector+' +'+(el.scrollWidth-el.clientWidth))
+          // The upper row is narrower than the route buttons below it.
+          // Check the actual visible text and buttons, not the empty corner.
+          for(const n of [1,3,4]){
+            w.goto(n,0)
+            const r=w.r
+            w.goto(n,r.mark.coffee||0);ui.update(true)
+            for(const el of ['header .number','header h1','#origin','#swap','#checkCafe']){
+              if(overlap(rect(el),rect('nav')))overflow.add(n+' '+el+'/nav')
+              if(overlap(rect(el),rect('#minimap')))overflow.add(n+' '+el+'/minimap')
+              if(rect(el).right>innerWidth)overflow.add(n+' '+el+'/outer edge')
             }
-            for(const selector of ['#manual','#minimap','#stick','#lookHint','#intercom']){
-              if(overlap(rect('#navigator'),rect(selector)))overflow.add('guide/'+selector)
-            }
-            if(overlap(rect('#intercom'),rect('#manual')))overflow.add('intercom/manual')
-            if(id==='call'){
-              w.call();w.step(2.55);ui.update(true)
-              if(overlap(rect('#intercom'),rect('#manual')))overflow.add('call/manual')
-              if(rect('#intercom').left<0)overflow.add('call/offscreen')
+            for(const id of new Set([...r.maneuvers.map(c=>c.id),'lectern'])){
+              w.goto(n,r.mark[id]);ui.update()
+              for(const selector of ['#action','#detail']){
+                const el=q(selector)
+                if(el.clientWidth&&el.scrollWidth>el.clientWidth+1)overflow.add(id+' '+selector+' +'+(el.scrollWidth-el.clientWidth))
+              }
+              for(const selector of ['#manual','#minimap','#stick','#lookHint','#intercom']){
+                if(overlap(rect('#navigator'),rect(selector)))overflow.add('guide/'+selector)
+              }
+              if(overlap(rect('#intercom'),rect('#manual')))overflow.add('intercom/manual')
+              if(id==='call'){
+                w.call();w.step(2.55);ui.update(true)
+                if(overlap(rect('#intercom'),rect('#manual')))overflow.add('call/manual')
+                if(rect('#intercom').left<0)overflow.add('call/offscreen')
+              }
             }
           }
           return [...overflow]
@@ -262,13 +296,20 @@ try{
     await p.locator('#fallback img').waitFor()
     await tap(p,'#fallback [data-track="2"]')
     await shot(p,'fallback-start')
-    for(let i=0;i<19;i++){
-      await p.waitForFunction(()=>document.querySelector('#fallback img').naturalWidth===896)
-      if(i<18)await tap(p,'#fallback .next')
+    for(const [i,[tag]] of chapters(2).entries()){
+      if(i)await tap(p,'#fallback .next')
+      await p.locator('#fallback img').evaluate(img=>img.decode())
+      assert(await p.locator('#fallback img').evaluate(img=>img.naturalWidth>700),tag)
     }
     assert.match(await p.textContent('#fallback h3'),/到着/)
     await shot(p,'fallback-end')
-    checkpoint('offline stills without WebGL')
+    await tap(p,'#fallback [data-track="3"]')
+    for(let j=0;j<chapters(3).findIndex(([tag])=>tag==='metro-coffee');j++)await tap(p,'#fallback .next')
+    await tap(p,'#fallback .compare button:last-child')
+    assert.match(await p.textContent('#fallback h3'),/スタバの入口/)
+    await tap(p,'#fallback .next')
+    assert.match(await p.textContent('#fallback h3'),/丸い看板/)
+    checkpoint('offline stills and cafe comparison without WebGL')
     await p.close()
   }
   assert.deepEqual(external,[]);assert.deepEqual(errors,[])

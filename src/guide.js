@@ -31,23 +31,26 @@ export function makeGuide(){
   })
   return (w,enabled)=>{
     const r=w.r,m=r.mark
-    root.visible=enabled&&!w.arrived&&!w.onCall
+    root.visible=enabled&&!w.arrived&&!w.onCall&&w.tour<0
     if(!root.visible)return
-    const indoor=w.s>m.safe2-.9
-    const interval=indoor?1.56:2.37
+    // Anchor both cadences to the same point. Crossing the threshold does
+    // not translate all arrows that are already in the field of view.
+    const seam=m.safe2-.9
+    const weight=smooth((w.s-seam+2.25)/4.5)
     let stop=w.admitted?r.length-.48:m.call-.1
     for(const [i,c] of r.crossings.entries()){
       if(!w.green(i)&&w.s<r.mark[c.entry])stop=Math.min(stop,r.mark[c.wait]-.23)
     }
-    const start=Math.ceil(w.s/interval)
+    const start=Math.ceil((w.s-seam)/(w.s>seam?1.56:2.37))
     for(const [i,mesh] of pointers.entries()){
-      const s=(start+i)*interval,d=s-w.s
+      const index=start+i,indoor=index>=0
+      const s=seam+index*(indoor?1.56:2.37),d=s-w.s
       const a=r.at(s-.51),b=r.at(s+.51),p=r.at(s)
       const ux=b.x-a.x,uz=b.z-a.z
       const turning=Math.abs(Math.sin(b.az-a.az))
       const slope=(b.y-a.y)/Math.hypot(ux,uz)
       const step=Math.abs(slope)>.025
-      const near=indoor||step?1.27:2.37,far=indoor?6.13:12.96
+      const near=step?1.27:2.37-1.1*weight,far=12.96-6.83*weight
       mesh.visible=d>near&&d<far&&s<stop
       if(!mesh.visible)continue
       const size=clamp(p.w*.824,.52,indoor?.77:1.105)

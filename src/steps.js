@@ -1,4 +1,4 @@
-import {box,art,rect,flat,group,steel,metal,gold,rail,pole,pi,half,sides,span,marble,stone,ao,face,glow,spot} from './world.js'
+import {box,art,rect,flat,group,metal,gold,rail,half,sides,span,marble,stone,face,glow} from './world.js'
 export const studs=art(384,384,(c,w,h)=>{
   rect(c,'#eab52e',0,0,w,h)
   for(let j=0;j<5;j++)for(let i=0;i<5;i++){
@@ -34,9 +34,9 @@ export function warning(g,x,y,z,w,ry=0){
 // The local flight always runs down +Z, with the start height at local zero.
 export function flight(parent,x,y,z,ry,w,d,h,n,kind='station',tread=0x686b68){
   const g=group(parent,x,y,z,ry)
-  const step=h/n,run=d/n,dir=Math.sign(h),inside=kind!=='station'
+  const step=h/n,run=d/n,dir=Math.sign(h),inside=kind!=='station'&&kind!=='exit'
   const brass=kind==='brass', hand=brass?gold:metal
-  const edge=inside?0x595145:0x383a39
+  const edge=inside?0x595145:kind==='exit'?0x857f76:0x383a39
   const margin=inside?.256:.08
   for(let i=0;i<n;i++){
     const a=i*run,b=(i+.5)*run,top=step*(i+(dir>0?1:0))
@@ -58,8 +58,11 @@ export function flight(parent,x,y,z,ry,w,d,h,n,kind='station',tread=0x686b68){
   span(g,0x8d8d83,[0,-.244,0],[0,h-.244,d],w,.19)
   for(const s of sides){
     const u=s*(w/2+.026)
-    span(g,inside?0xbeb3a1:0xe5e2d8,[u,.289,0],[u,h+.289,d],.138,1.28)
-    span(g,inside?0x8b775c:0x8a8a86,[u,.976,0],[u,h+.976,d],.19,.056)
+    if(kind==='exit')span(g,0x4b463e,[u,.076,0],[u,h+.076,d],.179,.29)
+    else{
+      span(g,inside?0xbeb3a1:0xe5e2d8,[u,.289,0],[u,h+.289,d],.138,1.28)
+      span(g,inside?0x8b775c:0x8a8a86,[u,.976,0],[u,h+.976,d],.19,.056)
+    }
     for(const ht of inside?[.91]:[.69,.943]){
       const pos=u-.156*s
       rail(g,hand,[pos,ht,-.002],[pos,h+ht,d+.002],brass?.037:.03)

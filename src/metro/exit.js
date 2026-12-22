@@ -1,6 +1,6 @@
-import {group,zones,box,steel,metal,tube,white,lamp,pole,lit,warm,art,label,rect,type,face,ao,glow,flat,rail,span,pi,half,sides} from '../world.js'
+import {group,zones,box,steel,metal,white,lamp,pole,warm,art,label,rect,type,face,ao,glow,flat,rail,pi,half,sides} from '../world.js'
 import {warning,tactile,flight} from '../steps.js'
-import {exitFlights,levels as L} from '../metro-route.js'
+import {exitFlights,levels as L,stationFrame} from '../metro-route.js'
 import {floor,ceiling,strip,lining,tunnel,ribs,tile,slats,badge,blue,yellow,ink} from './fittings.js'
 import {buildHall} from './concourse.js'
 import {buildLines} from './lines.js'
@@ -9,26 +9,26 @@ function stair(){
   const g=zones.mStairs
   for(let i=0;i<4;i+=2){
     const [,x,z,y]=exitFlights[i], [,u,,h]=exitFlights[i+1]
-    flight(g,x,y,z,half,4.057,u-x,h-y,Math.round((h-y)/.17),'station',0xb5b7b2)
+    flight(g,x,y,z,half,4.057,u-x,h-y,Math.round((h-y)/.17),'exit',0x968e84)
     for(let k=1;k<Math.round((h-y)/.17);k+=6){
       face(g,label('↑ のぼり','#123260','#fff',4,.57),x+.3*k-.005,y+k*.17+.091,z-.846,.44,.114,-half)
       face(g,label('↓ くだり','#e9e9e6','#344361',4,.57),x+.3*k-.005,y+k*.17+.091,z+.87,.44,.114,-half)
     }
   }
-  tunnel(g,exitFlights,half,4.078,{color:0xe9deae,ceiling:2.835})
+  tunnel(g,exitFlights,half,4.078,{color:0xd7c68b,ceiling:2.835})
   const middle=group(g,32.94,-2.2,107.3)
   warning(middle,.452,0,0,3.954,half)
   warning(middle,3.328,0,0,3.954,half)
   flat(middle,label('↑','#27477a','#fff',1,.711),1.897,.017,-1.01,.391,.391,-half)
   for(const [x,y] of [[32.94,-2.2],[36.74,-2.2],[41.24,.35]]){
     box(g,0xe8e1cf,x,y+3.327,107.3,1.036,1.104,4.299)
-    for(const side of sides)box(g,tile,x,y+1.58,107.3+side*2.174,1.778,3.713,.29,0,0,0,0xe6deb6)
+    for(const side of sides)box(g,tile,x,y+1.58,107.3+side*2.174,1.778,3.713,.29,0,0,0,0xd7c68b)
   }
   const k=group(g,0,.35,0)
   floor(k,41.24,45.278,105.1,109.428)
   ceiling(k,41.24,45.28,105.143,109.43,2.702,true,0)
-  lining(k,45.321,105.04,45.321,109.416,2.804,0xe9deae,tile)
-  lining(k,41.242,109.412,45.332,109.412,2.804,0xe9deae,tile)
+  lining(k,45.321,105.04,45.321,109.416,2.804,0xd7c68b,tile)
+  lining(k,41.242,109.412,45.332,109.412,2.804,0xd7c68b,tile)
   strip(k,45.04,2.493,107.3,.097,3.429)
   strip(k,42.887,2.493,109.128,2.782,.112)
   for(const y of [.72,.941]){
@@ -123,6 +123,10 @@ function signWall(){
 }
 export function makeMetro(){
   const gates=buildHall(),lines=buildLines()
+  for(const root of [zones.cLine,zones.cUp,zones.fLine,zones.fLink,zones.mHall]){
+    root.position.set(stationFrame.x,0,stationFrame.z)
+    root.rotation.y=stationFrame.yaw
+  }
   stair();signWall()
   return w=>{if(w.r.metro){gates(w);if(w.s<=w.r.mark.gateTurn+1)lines(w)}}
 }
