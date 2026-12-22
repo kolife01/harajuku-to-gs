@@ -1,0 +1,15 @@
+{
+  "name": "harajuku-to-gs",
+  "version":"1.0.0",
+  "private": true,
+  "type":"module",
+  "scripts":{
+    "dev":"node tools/build.mjs --serve",
+    "build":"node tools/build.mjs",
+    "test":"node --test test/*.test.mjs",
+    "check":"node tools/check.mjs",
+    "film":"node tools/capture.mjs"
+  },
+  "dependencies":{"three":"0.180.0"},
+  "devDependencies":{"esbuild":"0.27.7","playwright":"1.58.2"}
+}

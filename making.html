@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>駅から受付までの3D道案内はどう作った？</title>
+<meta name="description" content="2行の依頼から始まった、原宿駅・明治神宮前駅から G’s 東京校までの3D道案内。過去作、公開資料、現地写真をどう使い分けたかを1枚で紹介します。">
+<meta property="og:title" content="駅から受付まで、3D道案内ができるまで">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://kolife-harajuku.pages.dev/og.jpg">
+<meta property="og:url" content="https://kolife-harajuku.pages.dev/making">
+<meta property="og:description" content="2行の依頼を、歩いて試せる3Dの道案内に変えた手順を紹介します。">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#132d2c;font:16px/1.76 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 5% 30px}h1,h2,h3,p,figure{margin:0}a{color:#066252;text-underline-offset:4px}nav,footer{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+nav{font-size:13px;font-weight:700}nav a{display:inline-flex;gap:17px;align-items:center;color:#f8fff6;background:#112e2a;padding:7px 17px;border-radius:100px;text-decoration:none}
+.tag{display:flex;align-items:center;gap:10px;letter-spacing:.07em}.tag i{display:inline-block;width:20px;height:20px;border:6px solid #85bf38;border-radius:5px}.tag i+i{margin-left:-5px;border-color:#00a589;border-radius:50%}
+h1{font-size:clamp(27px,4vw,47px);line-height:1.35;letter-spacing:-.035em;margin:34px 0 11px;text-wrap:balance}
+.lead{font-size:clamp(16px,1.8vw,20px);font-weight:620;line-height:1.7}
+blockquote{margin:22px 0 32px;font-size:15px;padding:5px 0 5px 17px;border-left:4px solid #e5b51b;line-height:1.7}
+h2{font-size:22px;letter-spacing:-.018em;margin:22px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:23px;counter-reset:step}
+.grid figure{counter-increment:step;min-width:0}
+img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#d9ddd3}
+h3{font-size:17px;display:flex;gap:8px;align-items:center;margin:10px 0 4px;line-height:1.6}
+h3:before{content:'0' counter(step);color:#027563;font:bold 14px/1.7 ui-monospace,monospace;letter-spacing:.015em}
+figure p,.tech{font-size:14px}
+.tech{padding:12px 0;border-top:1px solid #b6bfb7;border-bottom:1px solid #b6bfb7;margin-top:21px}
+section{margin:26px 0 16px}section p{margin:8px 0;font-size:15px}strong{background:linear-gradient(transparent 65%,#ffe37c 65%);font-weight:770}
+.source{font-size:12px;color:#4b625e;line-height:1.8}footer{border-top:1px solid #afbab5;padding-top:14px;font-size:12px;color:#435c58;margin-top:19px}
+@media(max-width:720px){main{padding:23px 6%}.grid{grid-template-columns:1fr;gap:22px}h1{margin-top:25px}h2{font-size:19px}h3{font-size:17px}.tag{font-size:11px}.tag i{width:15px;height:15px;border-width:4px}nav a{font-size:11px;gap:9px;padding:6px 11px}}
+@page{size:A4 portrait;margin:13mm}
+@media print{body{background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{padding:0}h1{font-size:28px;margin:17px 0 9px}.lead{font-size:16px}blockquote{margin:14px 0 18px;font-size:13px}.grid{grid-template-columns:repeat(3,1fr);gap:12px}.tech,figure p,section p{font-size:12px;line-height:1.73}section{margin:14px 0}h3{font-size:14px}h2{font-size:17px;margin:13px 0 7px}.source,footer{font-size:10px}footer{margin-top:12px}.tech{margin-top:14px}.grid img{border-radius:3px}}
+</style>
+</head>
+<body>
+<main>
+<nav><span class="tag"><i></i><i></i> 原宿駅・明治神宮前駅</span><a href="https://kolife-harajuku.pages.dev/">3Dで歩く <span>↗</span></a></nav>
+<h1>駅から受付までの3D道案内はどう作った？</h1>
+<p class="lead">最初の2行が指定したのは、行き先と、お手本になる過去作。<br>そこに駅の資料と現地写真を重ね、初めての人が迷う場所を一つずつ作りました。</p>
+<blockquote><b>最初の依頼の要旨</b>　原宿駅構内からジーズまで案内できる3Dシミュレーターを、以前の駅シリーズを参考に作る。</blockquote>
+<h2>何を手がかりにしたか</h2>
+<div class="grid">
+<figure><a href="https://kolife-harajuku.pages.dev/"><img src="art/step-home1.jpg" alt="シミュレーター内の原宿駅ホームと山手線"></a>
+<figcaption><h3>過去作から、作り方を</h3><p>東京駅編の一人称視点や山手線の車両表現、渋谷編の歩行者の動きを活用。原宿駅のホーム・改札・交差点は、今回の経路に合わせて組み立てました。</p></figcaption></figure>
+<figure><a href="https://kolife-harajuku.pages.dev/?from=chiyoda&amp;at=coffee"><img src="art/step-metro-coffee.jpg" alt="改札外にあるスターバックスの緑の看板を再現した3D画面"></a>
+<figcaption><h3>公開資料から、道順を</h3><p>追加の依頼で明治神宮前駅も制作。構内図で階と改札を、店舗情報と歩行映像で店の向きを確認。スタバの手前で左に曲がり、店を右に見ながら1番出口へ進みます。</p></figcaption></figure>
+<figure><a href="https://kolife-harajuku.pages.dev/?at=campus"><img src="art/step-credo.jpg" alt="階段の下で正面に見えるG’s CREDOの木の板の3D画面"></a>
+<figcaption><h3>現地写真から、目印を</h3><p>届いた16枚と「階段を下りて正面、左が入口」という説明から、木の板、ガラス扉、受付の位置を決定。板が正面に見えてから左を向くよう、視点も調整しました。</p></figcaption></figure>
+</div>
+<p class="tech"><b>仕組み</b>　JavaScript と Three.js で床・階段・壁・看板を立体にし、WebGL 2 で描画。道順を座標の列として持ち、同じデータから自動歩行、方向矢印、ミニマップを動かします。静止画もこの3D空間から書き出しています。</p>
+<section>
+<h2>なぜ短い依頼からここまで作れたのか</h2>
+<p><strong>「以前の駅シリーズ」という数文字で、完成見本と使える部品の両方を指定できた</strong>のが大きかったと考えます。さらに「1番出口」「階段の正面は木の板」という追加情報で、何を正しく見せればよいかが具体的になりました。</p>
+<p>この駅専用の検証環境を事前に用意する必要はありませんでした。制作中に Playwright で曲がり角の画面を撮り、資料と見比べて修正しました。たとえば副都心線から千代田線に上がった直後は、映像を基に「左折」から「ホームを直進」に直しています。</p>
+</section>
+<p class="source">主な参考資料　<a href="https://www.jreast.co.jp/estation/stations/1256.html">JR東日本</a>　<a href="https://www.tokyometro.jp/station/yardmap_img/figure_yardmap_meiji-jingumae_all.jpg">東京メトロ構内図</a>　<a href="https://store.starbucks.co.jp/detail-873/">スターバックス</a>　<a href="https://www.youtube.com/watch?v=oPSo1mt1OGo&amp;t=439s">乗り換え・出口の歩行映像</a>　<a href="https://g-s.dev/contents/access_tokyo/">G’s 東京校の道順</a></p>
+<footer><span>掲載画面はすべて3Dモデル。距離・内装・信号は練習用の目安です。</span><a href="https://github.com/kolife01/harajuku-to-gs">GitHub で実装を見る ↗</a></footer>
+</main>
+</body>
+</html>

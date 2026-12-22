@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#132023">
+  <meta name="description" content="JR原宿駅と明治神宮前〈原宿〉駅から G’s 東京校へ。山手線・千代田線・副都心線のホームから受付まで、目印を見ながら歩ける3D道案内。">
+  <title>原宿駅・明治神宮前駅から G’s 東京校へ｜3D道案内</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23142124'/%3E%3Cpath fill='%232be8b3' d='M10 30L32 11L54 30V48L32 29L10 48Z'/%3E%3C/svg%3E">
+  <link rel="canonical" href="https://kolife-harajuku.pages.dev/">
+  <meta property="og:title" content="原宿駅・明治神宮前駅から G’s 東京校へ">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:url" content="https://kolife-harajuku.pages.dev/">
+  <meta property="og:description" content="ホームから受付までを3Dで歩こう。JR原宿駅の東口、または明治神宮前駅の1番出口から。">
+  <meta property="og:image" content="https://kolife-harajuku.pages.dev/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="原宿駅・明治神宮前駅から G’s 東京校までの3D道案内">
+  <meta name="twitter:card" content="summary_large_image">
+  <!--STYLE-->
+</head>
+<body class="preparing">
+  <canvas id="scene" tabindex="0" aria-label="3Dの道案内。矢印キーで前進、後退、左右に向きを変えます。スペースで自動案内。"></canvas>
+  <main id="hud" aria-label="歩行案内">
+    <header>
+      <div class="identity">
+        <span class="number" aria-hidden="true"><b>JY</b><b>19</b></span>
+        <h1><span class="stationName">原宿駅</span> <i data-icon="to"></i> G’s 東京校</h1>
+      </div>
+      <div class="origins"><button id="origin" aria-haspopup="dialog" aria-label="出発ホームを選ぶ">
+        <i class="lineDot"></i><span id="track">山手線 内回り　1番線</span><i data-icon="downSmall"></i>
+      </button>
+      <button id="swap">明治神宮前駅から</button></div>
+    </header>
+    <nav aria-label="表示と操作">
+      <button class="tool wide" id="route" aria-haspopup="dialog" title="ルートを選ぶ" aria-label="ルートを選ぶ"><i data-icon="route"></i><span>ルート</span></button>
+      <button class="tool" id="sound" title="音をオンにする（M）" aria-label="案内音" aria-pressed="false"><i data-icon="mute"></i></button>
+      <button class="tool" id="help" title="操作方法と設定（?）" aria-label="操作方法と設定" aria-haspopup="dialog"><i data-icon="help"></i></button>
+      <button class="tool" id="full" title="全画面（F）" aria-label="全画面" aria-pressed="false"><i data-icon="full"></i></button>
+    </nav>
+    <button id="minimap" title="現在地とルートを見る" aria-label="現在地とルートを見る" aria-haspopup="dialog">
+      <canvas id="mini" aria-hidden="true"></canvas>
+      <span id="place">1番線ホーム</span>
+    </button>
+    <div id="manual">
+      <button id="align" class="tool" title="進行方向を向く（C）" aria-label="進行方向を向く"><i data-icon="align"></i><span id="backHint" hidden>進行方向を向く</span></button>
+      <div id="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動</span><span><i data-icon="mouse"></i> ドラッグで見回す</span></div>
+    </div>
+    <div id="stick" role="group" aria-label="移動スティック">
+      <i data-icon="pad"></i><span id="knob"></span>
+    </div>
+    <div id="lookHint"><i data-icon="drag"></i> ドラッグで見回す</div>
+    <section id="navigator" aria-label="次の案内">
+      <div id="guideInfo">
+        <div id="dir"><i data-icon="ahead"></i></div>
+        <div id="words" role="status" aria-live="polite" aria-atomic="true">
+          <h2 id="action"></h2><p id="detail"></p>
+        </div>
+        <div id="meters" aria-hidden="true"><small>約</small><strong id="distance"></strong><span>m</span></div>
+      </div>
+      <div class="controls">
+        <button id="play" title="自動案内の開始・一時停止（スペース）"><i data-icon="play"></i><span>自動案内</span></button>
+        <button id="speed" aria-label="自動案内の速度を切り替え" title="自動案内の速度を切り替え">1×</button>
+      </div>
+      <div class="progress" role="progressbar" aria-label="受付までの進み具合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="completion"></div><div id="markers"></div>
+      </div>
+    </section>
+    <div id="intercom" hidden>
+      <button id="dial"><i data-icon="keypad"></i> インターホンを使う</button>
+      <div id="response" hidden><i data-icon="call"></i><strong id="calling"></strong><span id="operator"></span><small>呼び出し体験</small></div>
+    </div>
+    <button id="explore" hidden><i data-icon="pin"></i>校舎内を見学</button>
+    <section id="visit" hidden aria-label="校舎を見学">
+      <div class="visitHead"><span><b id="viewName"></b>　ドラッグで見回す</span><button id="backToWalk">受付に戻る <i data-icon="close"></i></button></div>
+      <div id="views"></div>
+    </section>
+    <div id="toast" hidden role="status"></div>
+  </main>
+  <button id="unhide" hidden aria-label="案内を表示" title="案内を表示（H）"><i data-icon="show"></i></button>
+  <dialog id="mapSheet" aria-labelledby="mapHeading">
+    <div class="sheetHead"><h2 id="mapHeading">出発駅とルート</h2><button class="close" aria-label="閉じる"><i data-icon="close"></i></button></div>
+    <div class="choose" role="group" aria-label="出発ホーム">
+      <button data-origin="1"><b>原宿駅 1番線 <span>内回り</span></b><small>渋谷・品川方面</small></button>
+      <button data-origin="2"><b>原宿駅 2番線 <span>外回り</span></b><small>新宿・池袋方面</small></button>
+      <button data-origin="3"><b>明治神宮前駅</b><small>千代田線　1番出口</small></button>
+      <button data-origin="4"><b>明治神宮前駅</b><small>副都心線　1番出口</small></button>
+    </div>
+    <div id="mapGrid">
+      <div class="diagram">
+        <canvas id="overview" aria-label="構内、交差点、建物内を結ぶ経路の略図"></canvas>
+        <p><i data-icon="pin"></i><span id="current"></span></p>
+      </div>
+      <div class="chapters">
+        <div class="chapHead"><b>ここから歩く</b><button id="restart"><i data-icon="reset"></i> 最初から</button></div>
+        <ol id="stops"></ol>
+      </div>
+    </div>
+    <p class="note">出発ホームを変えると先頭に戻ります。距離・配置・信号は練習用の目安です。</p>
+  </dialog>
+  <dialog id="settings" aria-labelledby="helpHeading">
+    <div class="sheetHead"><h2 id="helpHeading">操作方法と設定</h2><button class="close" aria-label="閉じる"><i data-icon="close"></i></button></div>
+    <div class="scroll">
+      <div class="helpLead"><b>G’s 東京校までの歩き方</b><p>「ルート」で出発駅と路線を選び、「自動案内」を押すと受付まで進みます。自分で歩くときも、前に進み続けると曲がり角で向きが変わります。インターホンでは 011 を入力してください。</p></div>
+      <dl>
+        <div><dt>歩く</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> または左スティック</dd></div>
+        <div><dt>見回す</dt><dd>ドラッグ・スワイプ</dd></div>
+        <div><dt>早歩き</dt><dd><kbd>Shift</kbd> を押しながら移動</dd></div>
+        <div><dt>前進・後退／左右を向く</dt><dd><kbd>↑</kbd><kbd>↓</kbd> ／ <kbd>←</kbd><kbd>→</kbd></dd></div>
+        <div><dt>自動案内・一時停止</dt><dd><kbd>Space</kbd></dd></div>
+        <div><dt>進行方向を向く／出発点へ</dt><dd><kbd>C</kbd> ／ <kbd>R</kbd></dd></div>
+        <div><dt>案内表示／音／全画面</dt><dd><kbd>H</kbd> ／ <kbd>M</kbd> ／ <kbd>F</kbd></dd></div>
+      </dl>
+      <div class="options">
+        <label>足元の矢印<input type="checkbox" id="arrows" checked></label>
+        <label>歩行者<input type="checkbox" id="people" checked></label>
+        <label>歩くときの視点の揺れ<input type="checkbox" id="motion" checked></label>
+        <label>案内の読み上げ<small id="voiceStatus"></small><input type="checkbox" id="voice"></label>
+        <label>描画の細かさ<select id="quality"><option value="adaptive">自動</option><option value="detail">高精細</option><option value="light">軽量</option></select></label>
+      </div>
+      <button class="hideGuide" id="stills"><i data-icon="route"></i> 静止画で道順を確認する</button>
+      <button class="hideGuide" id="visitNow"><i data-icon="pin"></i> 校舎内を見学する</button>
+      <button class="hideGuide" id="hideGuide"><i data-icon="hide"></i> 案内表示を隠す</button>
+      <div class="fine">
+        <p>原宿駅は表参道改札・東口、明治神宮前駅は代々木公園方面改札・1番出口を通ります。階段を含む練習用の3Dモデルです。現地では実際の標識と信号に従ってください。駅や建物の設備には接続しません。</p>
+        <p>G’s 東京校　東京都渋谷区神宮前6-35-3<br>JUNCTION harajuku 011</p>
+        <div><a href="https://www.jreast.co.jp/estation/stations/1256.html" target="_blank" rel="noreferrer">JR東日本の構内図 ↗</a><a href="https://www.tokyometro.jp/station/meiji-jingumae/yardmap/index_print.html" target="_blank" rel="noreferrer">東京メトロの構内図 ↗</a><a href="https://g-s.dev/contents/access_tokyo/" target="_blank" rel="noreferrer">G’s のアクセス案内 ↗</a></div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="keySheet" aria-labelledby="keyHeading">
+    <div class="sheetHead"><h2 id="keyHeading">インターホン</h2><button class="close" aria-label="閉じる"><i data-icon="close"></i></button></div>
+    <div class="dialBody">
+      <h3>G’s 東京校　<span>011</span></h3>
+      <output id="digits" aria-label="入力した番号"></output>
+      <p id="keyMessage" role="status">3桁の番号を押してください</p>
+      <div id="buttons"></div>
+      <button id="sendCall"><i data-icon="call"></i> 呼び出す</button>
+      <small>練習用です。実際の発信や録音は行いません。</small>
+    </div>
+  </dialog>
+  <section id="loading" role="status">
+    <div class="identity"><span class="number"><b>JY</b><b>19</b></span><h2><span class="stationName">原宿駅</span> <i data-icon="to"></i> G’s 東京校</h2></div>
+    <div class="loadingLine"><i></i></div>
+    <p id="loadingNote">ホームを準備しています</p>
+  </section>
+  <dialog id="album" aria-label="静止画で見る道順"></dialog>
+  <section id="fallback" hidden aria-label="静止画で見る道順"></section>
+  <noscript>ブラウザで JavaScript を有効にしてください。<a href="https://g-s.dev/contents/access_tokyo/">G’s 東京校のアクセス案内</a></noscript>
+  <!--APP-->
+</body>
+</html>
